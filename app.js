@@ -725,7 +725,7 @@ function showDesignationsTable(selectedDeptId) {
   }
 }
 
-// ====================================================
+// ===================================================
 // PAGE LOAD FUNCTION RUN
 // =====================================================
 document.addEventListener("DOMContentLoaded", function () {
