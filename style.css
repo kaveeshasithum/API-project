@@ -174,3 +174,6 @@ a{text-decoration:none}
   .nav-toggle:checked ~ .overlay{display:block;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1035}
   .main{margin-left:0}.menu-btn{display:block}
   .content,.topbar{padding-left:1rem;padding-right:1rem}
+}
+@media (max-width:575.98px){.top-search,.me div{display:none}.page-head h1{font-size:1.3rem}.stat{padding:1rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
