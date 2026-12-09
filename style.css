@@ -85,19 +85,6 @@ a{text-decoration:none}
 .crumbs{color:var(--muted);font-size:.85rem;margin-top:.2rem}
 .crumbs a{color:#60a5fa}
 
-/* Cards */
-.card-ui{background:var(--white);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);transition:box-shadow .2s,transform .2s,border-color .2s}
-.card-ui.hover:hover{transform:translateY(-3px);border-color:#2d3545;box-shadow:0 14px 32px rgba(0,0,0,.9)}
-.card-ui .card-head{padding:1.1rem 1.35rem;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:.75rem}
-.card-ui .card-head h2{font-size:1.05rem;margin:0}
-.card-ui .card-body-pad{padding:1.35rem}
-.stat{padding:1.3rem;display:flex;align-items:center;gap:1rem}
-.stat .ic{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:1.5rem;flex:none}
-.stat h3{font-size:1.75rem;margin:0;line-height:1}
-.stat p{margin:.3rem 0 0;color:var(--muted);font-size:.85rem}
-.stat .trend{font-size:.78rem;font-weight:600;color:var(--ok)}
-.ic-blue{background:var(--blue-soft);color:#60a5fa}.ic-navy{background:rgba(148,163,184,.16);color:#cbd5e1}
-.ic-green{background:var(--ok-soft);color:var(--ok)}.ic-sky{background:var(--info-soft);color:var(--info)}
 
 /* Buttons */
 .btn{border-radius:10px;font-weight:600;padding:.55rem 1.1rem;transition:transform .15s,box-shadow .15s,background .15s}
