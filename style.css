@@ -42,6 +42,12 @@ a{text-decoration:none}
   border-radius:10px;padding:.45rem .75rem;font-size:.8rem;font-weight:600;
   cursor:pointer;transition:all .18s ease;flex:1;text-align:center;
 }
+.demo-pill:hover{border-color:#2563eb;background:rgba(37,99,235,.16);color:#fff}
+.role-chip{
+  display:inline-flex;align-items:center;gap:.35rem;
+  padding:.25rem .65rem;border-radius:999px;font-size:.74rem;font-weight:700;
+  background:var(--blue-soft);color:#60a5fa;border:1px solid rgba(37,99,235,.3);
+}
 
 /* Sidebar */
 .nav-toggle{position:absolute;opacity:0;pointer-events:none}
