@@ -24,13 +24,7 @@ a{text-decoration:none}
     radial-gradient(circle at 82% 80%, rgba(14,165,233,.14), transparent 42%),
     #000000;
 }
-.login-card{
-  background:rgba(15,18,24,.92);
-  backdrop-filter:blur(16px);
-  border:1px solid rgba(255,255,255,.09);
-  border-radius:22px;
-  box-shadow:0 24px 60px rgba(0,0,0,.9), 0 0 0 1px rgba(37,99,235,.15);
-}
+
 .login-logo{
   width:56px;height:56px;border-radius:16px;
   background:linear-gradient(135deg,#2563eb,#1d4ed8);
