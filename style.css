@@ -31,12 +31,7 @@ a{text-decoration:none}
   border-radius:22px;
   box-shadow:0 24px 60px rgba(0,0,0,.9), 0 0 0 1px rgba(37,99,235,.15);
 }
-.login-logo{
-  width:56px;height:56px;border-radius:16px;
-  background:linear-gradient(135deg,#2563eb,#1d4ed8);
-  color:#fff;display:grid;place-items:center;font-size:1.6rem;
-  margin:0 auto 1rem;box-shadow:0 10px 25px rgba(37,99,235,.45);
-}
+
 .demo-pill{
   background:#161b24;border:1px solid #262d3a;color:#cbd5e1;
   border-radius:10px;padding:.45rem .75rem;font-size:.8rem;font-weight:600;
