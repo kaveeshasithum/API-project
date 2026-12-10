@@ -1008,25 +1008,3 @@ function showDesignationsTable(selectedDeptId) {
   }
 }
 
-// =====================================================
-// PAGE LOAD INITIALIZER
-// =====================================================
-document.addEventListener("DOMContentLoaded", function () {
-  const page = document.body.dataset.page;
-
-  if (!setupGlobalUI(page)) return;
-
-  if (page === "login") {
-    initLoginPage();
-  } else if (page === "dashboard") {
-    initDashboardPage();
-  } else if (page === "employees") {
-    initEmployeesPage();
-  } else if (page === "details") {
-    initDetailsPage();
-  } else if (page === "form") {
-    initEmployeeForm();
-  } else if (page === "departments") {
-    initDepartmentsPage();
-  }
-});
