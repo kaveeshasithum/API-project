@@ -914,20 +914,7 @@ async function saveEmployee(editId) {
         body: JSON.stringify(employeeData)
       });
 
-      if (!res.ok) {
-        res = await fetch(API + "/UpdateEmployee", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(employeeData)
-        });
-      }
-    } else {
-      res = await fetch(API + "/CreateEmployee", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(employeeData)
-      });
-    }
+
 
     if (res.ok) {
       await showAlert("success", editId ? "Employee updated successfully!" : "Employee added successfully!");
