@@ -943,19 +943,7 @@ async function saveEmployee(editId) {
   }
 }
 
-// =====================================================
-// 6. DEPARTMENTS & DESIGNATIONS PAGE (departments.html)
-// =====================================================
-async function initDepartmentsPage() {
-  try {
-    await loadDepartmentsAndDesignations();
 
-    const empRes = await fetch(API + "/GetEmployees");
-    employees = await empRes.json();
-
-    getEl("deptCount").textContent = departments.length + " total";
-
-    let deptHtml = "";
     for (let i = 0; i < departments.length; i++) {
       const d = departments[i];
       const staffCount = employees.filter((e) => String(e.departmentId) === String(d.departmentId)).length;
