@@ -123,20 +123,6 @@ a{text-decoration:none}
 .border-top{border-top-color:var(--line)!important}
 .text-muted{color:var(--muted)!important}
 
-/* Forms */
-.form-label{font-weight:600;font-size:.86rem;margin-bottom:.4rem;color:var(--ink)}
-.req{color:#ef4444;margin-left:.15rem}
-.form-control,.form-select{border-radius:10px;padding:.65rem .9rem;background-color:#141820;border-color:#262d3a;color:#fff}
-.form-control::placeholder{color:#64748b}
-.form-control:focus,.form-select:focus{background-color:#181d27;color:#fff;border-color:var(--blue);box-shadow:0 0 0 .22rem rgba(37,99,235,.25)}
-.form-control.is-invalid,.form-select.is-invalid{border-color:#ef4444}
-.invalid-feedback{color:#f87171;font-size:.8rem}
-.form-select option{background:#141820;color:#fff}
-.input-group-text{background:#10131a;border-color:#262d3a;color:var(--muted)}
-.form-check-input{background-color:#141820;border-color:#333c4d}
-.form-check-input:checked{background-color:var(--blue);border-color:var(--blue)}
-.hint{font-size:.78rem;color:var(--muted);margin-top:.3rem}
-.filters .form-control,.filters .form-select{background-color:#141820}
 
 /* Distribution / stats */
 .dist-row{margin-bottom:1.05rem}
