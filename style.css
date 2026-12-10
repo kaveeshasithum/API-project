@@ -167,7 +167,11 @@ a{text-decoration:none}
 .pagination .page-link:hover{background:var(--blue-soft);color:#fff}
 .pagination .disabled .page-link{background:#0d1015;color:#475569;border-color:var(--line)}
 
-
+/* Responsive */
+@media (max-width:991.98px){
+  .sidebar{transform:translateX(-100%)}
+  .nav-toggle:checked ~ .sidebar{transform:none;box-shadow:12px 0 40px rgba(0,0,0,.85)}
+  .nav-toggle:checked ~ .overlay{display:block;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1035}
+  .main{margin-left:0}.menu-btn{display:block}
+  .content,.topbar{padding-left:1rem;padding-right:1rem}
 }
-@media (max-width:575.98px){.top-search,.me div{display:none}.page-head h1{font-size:1.3rem}.stat{padding:1rem}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
