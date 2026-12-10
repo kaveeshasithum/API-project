@@ -175,3 +175,5 @@ a{text-decoration:none}
   .main{margin-left:0}.menu-btn{display:block}
   .content,.topbar{padding-left:1rem;padding-right:1rem}
 }
+@media (max-width:575.98px){.top-search,.me div{display:none}.page-head h1{font-size:1.3rem}.stat{padding:1rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
