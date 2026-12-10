@@ -881,7 +881,29 @@ function isFormValid() {
 }
 
 // Add (POST) / Edit (PUT)
+async function saveEmployee(editId) {
+  if (!isAdmin()) return;
+  if (!isFormValid()) return;
 
+  const btnSave = getEl("btnSave");
+  if (btnSave) btnSave.disabled = true;
+
+  const genderEl = document.querySelector('input[name="g"]:checked');
+  const selectedGender = genderEl ? genderEl.value : "Male";
+  const dateIso = new Date(getEl("dj").value + "T00:00:00").toISOString();
+
+  const employeeData = {
+    employeeId: editId ? Number(editId) : 0,
+    fullName: getEl("fn").value.trim(),
+    email: getEl("em").value.trim(),
+    phone: getEl("ph").value.trim(),
+    gender: selectedGender,
+    dateOfJoining: dateIso,
+    departmentId: Number(getEl("dp").value),
+    designationId: Number(getEl("ds").value),
+    employeeType: getEl("et").value,
+    salary: Number(getEl("sa").value)
+  };
 
   try {
     let res;
