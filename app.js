@@ -956,30 +956,7 @@ async function initDepartmentsPage() {
     getEl("deptCount").textContent = departments.length + " total";
 
     let deptHtml = "";
-    for (let i = 0; i < departments.length; i++) {
-      const d = departments[i];
-      const staffCount = employees.filter((e) => String(e.departmentId) === String(d.departmentId)).length;
 
-      deptHtml += `
-        <tr>
-          <td><span class="id-chip">${escapeHtml(d.departmentId)}</span></td>
-          <td><b>${escapeHtml(d.departmentName)}</b></td>
-          <td>${staffCount} employees</td>
-        </tr>
-      `;
-    }
-    getEl("deptBody").innerHTML = deptHtml;
-
-    fillDropdown(getEl("desigFilter"), departments, "departmentId", "departmentName", "All departments");
-    showDesignationsTable("");
-
-    getEl("desigFilter").addEventListener("change", function () {
-      showDesignationsTable(getEl("desigFilter").value);
-    });
-  } catch (err) {
-    showAlert("danger", "Error loading departments: " + err.message);
-  }
-}
 
 function showDesignationsTable(selectedDeptId) {
   const tbody = getEl("desigBody");
