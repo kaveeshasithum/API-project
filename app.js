@@ -929,19 +929,6 @@ async function saveEmployee(editId) {
       });
     }
 
-    if (res.ok) {
-      await showAlert("success", editId ? "Employee updated successfully!" : "Employee added successfully!");
-      window.location.href = "employees.html";
-    } else {
-      const errText = await res.text();
-      if (btnSave) btnSave.disabled = false;
-      showAlert("danger", "Failed to save employee. " + errText);
-    }
-  } catch (err) {
-    if (btnSave) btnSave.disabled = false;
-    showAlert("danger", "Network / API error: " + err.message);
-  }
-}
 
 // =====================================================
 // 6. DEPARTMENTS & DESIGNATIONS PAGE (departments.html)
