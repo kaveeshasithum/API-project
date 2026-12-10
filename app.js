@@ -981,7 +981,32 @@ async function initDepartmentsPage() {
   }
 }
 
+function showDesignationsTable(selectedDeptId) {
+  const tbody = getEl("desigBody");
+  let html = "";
+  let count = 0;
 
+  for (let i = 0; i < designations.length; i++) {
+    const d = designations[i];
+
+    if (selectedDeptId === "" || String(d.deptId) === String(selectedDeptId)) {
+      count++;
+      html += `
+        <tr>
+          <td><span class="id-chip">${escapeHtml(d.designationId)}</span></td>
+          <td><b>${escapeHtml(d.designationName)}</b></td>
+          <td><span class="badge-ui b-part">${escapeHtml(findDeptName(d.deptId))}</span></td>
+        </tr>
+      `;
+    }
+  }
+
+  if (count === 0) {
+    tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted py-4">No designations found.</td></tr>';
+  } else {
+    tbody.innerHTML = html;
+  }
+}
 
 // =====================================================
 // PAGE LOAD INITIALIZER
