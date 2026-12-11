@@ -3,374 +3,292 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Interactive Login | StaffHub</title>
+<title>Login | StaffHub</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <style>
-  :root {
-    --bg: #000000;
-    --panel: #0c0e12;
-    --line: #1f242e;
-    --ink: #f8fafc;
-    --muted: #8b95a7;
-    --blue: #2563eb;
-    --blue-light: #3b82f6;
-    --blue-glow: rgba(37, 99, 235, 0.38);
-  }
-
   * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
   }
 
-  body {
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    min-height: 100vh;
-    overflow-x: hidden;
-    position: relative;
+    background: linear-gradient(135deg, #2b5ce6 0%, #244ed1 55%, #1a3bb5 100%);
   }
 
-  /* Ambient glow when briefcase opens */
-  .ambient-glow {
+  /* Full-screen interactive animation canvas */
+  #sceneCanvas {
     position: fixed;
     inset: 0;
-    pointer-events: none;
-    background: radial-gradient(circle at 28% 50%, rgba(37, 99, 235, 0.2), transparent 52%);
-    opacity: 0;
-    transition: opacity 0.6s ease;
-    z-index: 0;
-  }
-
-  body.portal-open .ambient-glow {
-    opacity: 1;
-  }
-
-  .stage {
-    position: relative;
-    z-index: 1;
-    min-height: 100vh;
-    display: grid;
-    grid-template-columns: 1.05fr 1fr;
-    align-items: center;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 2rem;
-    gap: 2.5rem;
-  }
-
-  /* LEFT: 3D BRIEFCASE CHARACTER STAGE */
-  .character-zone {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .stage-hint {
-    font-size: 0.85rem;
-    color: var(--muted);
-    margin-bottom: 0.85rem;
-    text-align: center;
-    transition: color 0.35s ease;
-  }
-
-  body.portal-open .stage-hint {
-    color: #60a5fa;
-  }
-
-  .canvas-card {
-    width: 100%;
-    max-width: 480px;
-    height: 430px;
-    border-radius: 24px;
-    background: radial-gradient(circle at 50% 35%, #2563eb 0%, #1d4ed8 58%, #0f172a 100%);
-    border: 1px solid rgba(59, 130, 246, 0.35);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 35px rgba(37, 99, 235, 0.22);
-    position: relative;
-    overflow: hidden;
-    cursor: pointer;
-    user-select: none;
-  }
-
-  #heroCanvas {
     width: 100%;
     height: 100%;
     display: block;
+    z-index: 1;
+    cursor: pointer;
   }
 
-  .canvas-badge {
-    position: absolute;
-    bottom: 14px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(12, 14, 18, 0.72);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #e2e8f0;
-    font-size: 0.76rem;
-    font-weight: 600;
-    padding: 0.35rem 0.9rem;
-    border-radius: 999px;
+  /* Pop-out Login Card positioned just like the video */
+  .login-overlay {
+    position: fixed;
+    top: 50%;
+    left: 56%;
+    transform: translate(-50%, -50%) scale(0.15);
+    transform-origin: -25% 85%;
+    width: 92%;
+    max-width: 390px;
+    z-index: 5;
+    opacity: 0;
     pointer-events: none;
-    white-space: nowrap;
+    transition:
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.4s ease;
   }
 
-  /* RIGHT: LOGIN FORM CARD */
-  .form-zone {
-    display: flex;
-    justify-content: center;
-  }
-
-  .login-box {
-    width: 100%;
-    max-width: 430px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    padding: 2.25rem;
-    opacity: 0.18;
-    transform: translateY(18px) scale(0.97);
-    filter: blur(3px);
-    pointer-events: none;
-    transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease, border-color 0.55s ease, box-shadow 0.55s ease;
-  }
-
-  body.portal-open .login-box {
+  body.form-open .login-overlay {
     opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
+    transform: translate(-50%, -50%) scale(1);
     pointer-events: auto;
-    border-color: rgba(59, 130, 246, 0.4);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92), 0 0 42px rgba(37, 99, 235, 0.16);
   }
 
-  .brand-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    background: rgba(37, 99, 235, 0.16);
-    border: 1px solid rgba(59, 130, 246, 0.3);
-    color: #60a5fa;
-    font-size: 0.78rem;
-    font-weight: 700;
-    padding: 0.3rem 0.75rem;
-    border-radius: 999px;
-    margin-bottom: 0.9rem;
+  .login-card {
+    background: rgba(18, 28, 64, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 20px;
+    padding: 2rem 1.85rem;
+    color: #ffffff;
+    box-shadow:
+      0 25px 60px rgba(8, 15, 45, 0.55),
+      0 0 35px rgba(147, 197, 253, 0.25);
   }
 
-  .login-box h1 {
-    font-size: 1.75rem;
+  .login-card h1 {
+    font-size: 1.55rem;
     font-weight: 800;
+    text-align: center;
+    margin-bottom: 0.25rem;
     color: #fff;
-    margin-bottom: 0.35rem;
   }
 
-  .login-box .sub {
-    color: var(--muted);
-    font-size: 0.88rem;
-    margin-bottom: 1.5rem;
+  .login-card .sub {
+    text-align: center;
+    font-size: 0.82rem;
+    color: rgba(226, 232, 240, 0.8);
+    margin-bottom: 1.35rem;
   }
 
   .form-label {
-    font-size: 0.84rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    color: #cbd5e1;
-    margin-bottom: 0.4rem;
+    color: #e2e8f0;
+    margin-bottom: 0.35rem;
   }
 
   .form-control {
-    background: #141821;
-    border: 1px solid #262d3d;
-    color: #fff;
-    border-radius: 11px;
-    padding: 0.7rem 0.95rem;
+    background: rgba(255, 255, 255, 0.94);
+    border: 2px solid transparent;
+    color: #0f172a;
+    border-radius: 10px;
+    padding: 0.62rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 500;
   }
 
   .form-control::placeholder {
-    color: #5d677a;
+    color: #64748b;
   }
 
   .form-control:focus {
-    background: #181d28;
-    border-color: var(--blue-light);
-    color: #fff;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+    background: #ffffff;
+    color: #0f172a;
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.35);
   }
 
-  .btn-signin {
-    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  .pass-wrap {
+    position: relative;
+  }
+
+  .pass-toggle {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #475569;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .btn-login {
+    width: 100%;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
     color: #fff;
     border: none;
-    border-radius: 11px;
+    border-radius: 10px;
     font-weight: 700;
-    padding: 0.75rem 1.2rem;
-    width: 100%;
-    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    font-size: 0.95rem;
+    padding: 0.68rem 1rem;
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.4);
+    transition: transform 0.15s ease, filter 0.15s ease;
   }
 
-  .btn-signin:hover {
-    filter: brightness(1.1);
+  .btn-login:hover {
+    filter: brightness(1.07);
     transform: translateY(-1px);
-    box-shadow: 0 10px 24px var(--blue-glow);
   }
 
   .demo-row {
     display: flex;
-    gap: 0.6rem;
-    margin-top: 1.25rem;
-    padding-top: 1.1rem;
-    border-top: 1px solid var(--line);
+    gap: 0.55rem;
+    margin-top: 1.1rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
   }
 
   .demo-btn {
     flex: 1;
-    background: #141821;
-    border: 1px solid #262d3d;
-    color: #cbd5e1;
-    border-radius: 10px;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.8rem;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #fff;
+    border-radius: 9px;
+    padding: 0.42rem 0.6rem;
+    font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.18s ease;
+    transition: background 0.18s ease, transform 0.15s ease;
   }
 
   .demo-btn:hover {
-    border-color: var(--blue-light);
-    color: #fff;
-    background: rgba(37, 99, 235, 0.16);
+    background: rgba(255, 255, 255, 0.24);
+    transform: translateY(-1px);
   }
 
-  @media (max-width: 880px) {
-    .stage {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-      padding: 1.25rem;
+  .hint-pill {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.35rem 0.95rem;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+
+  @media (max-width: 768px) {
+    .login-overlay {
+      left: 50%;
+      top: 40%;
+      transform-origin: 50% 110%;
     }
-    .canvas-card {
-      height: 310px;
+    body.form-open .login-overlay {
+      transform: translate(-50%, -50%) scale(1);
     }
   }
 </style>
 </head>
 <body>
-  <div class="ambient-glow"></div>
 
-  <main class="stage">
-    <!-- Left: Interactive Briefcase Character -->
-    <section class="character-zone">
-      <p class="stage-hint" id="stageHint">
-        <i class="bi bi-briefcase me-1"></i>Bringing your StaffHub login portal...
-      </p>
+  <canvas id="sceneCanvas"></canvas>
 
-      <div class="canvas-card" id="canvasCard" title="Click to toggle animation">
-        <canvas id="heroCanvas"></canvas>
-        <div class="canvas-badge" id="canvasBadge">
-          <i class="bi bi-hand-index-thumb me-1"></i>Click character to close / reopen
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+      <h1>StaffHub Login</h1>
+      <p class="sub">Secure your spot in Employee Management</p>
+
+      <form id="loginForm" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="username">Username</label>
+          <input type="text" id="username" class="form-control" placeholder="admin or employee" required>
         </div>
-      </div>
-    </section>
 
-    <!-- Right: StaffHub Login Card -->
-    <section class="form-zone">
-      <div class="login-box" id="loginBox">
-        <div class="brand-pill">
-          <i class="bi bi-people-fill"></i> StaffHub Portal
-        </div>
-        <h1>Welcome Back</h1>
-        <p class="sub">Sign in to continue to Employee Management</p>
-
-        <form id="loginForm" novalidate>
-          <div class="mb-3">
-            <label class="form-label" for="username">Username</label>
-            <input type="text" id="username" class="form-control" placeholder="admin or employee" required>
+        <div class="mb-3">
+          <label class="form-label" for="password">Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+            <button type="button" class="pass-toggle" id="togglePass" aria-label="Toggle password">
+              <i class="bi bi-eye"></i>
+            </button>
           </div>
-
-          <div class="mb-4">
-            <label class="form-label" for="password">Password</label>
-            <div class="input-group">
-              <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
-              <button class="btn btn-outline-secondary" type="button" id="togglePass" style="border-color:#262d3d;background:#141821;color:#94a3b8;">
-                <i class="bi bi-eye"></i>
-              </button>
-            </div>
-          </div>
-
-          <button type="submit" class="btn-signin">
-            Sign In <i class="bi bi-arrow-right ms-1"></i>
-          </button>
-        </form>
-
-        <div class="demo-row">
-          <button type="button" class="demo-btn" data-user="admin" data-pass="1234">
-            <i class="bi bi-shield-check text-primary me-1"></i>Admin
-          </button>
-          <button type="button" class="demo-btn" data-user="employee" data-pass="456">
-            <i class="bi bi-person text-info me-1"></i>Employee
-          </button>
         </div>
+
+        <button type="submit" class="btn-login">
+          Sign In
+        </button>
+      </form>
+
+      <div class="demo-row">
+        <button type="button" class="demo-btn" data-user="admin" data-pass="1234">
+          <i class="bi bi-shield-check me-1"></i>Admin
+        </button>
+        <button type="button" class="demo-btn" data-user="employee" data-pass="456">
+          <i class="bi bi-person me-1"></i>Employee
+        </button>
       </div>
-    </section>
-  </main>
+    </div>
+  </div>
+
+  <div class="hint-pill" id="hintPill">
+    Click on the character or briefcase to toggle login card
+  </div>
 
   <script>
     // =====================================================
-    // 1. 3D-STYLE BRIEFCASE CHARACTER CANVAS ANIMATION
+    // 1. EXACT VIDEO-STYLE 3D BRIEFCASE CHARACTER ANIMATION
     // =====================================================
-    const canvas = document.getElementById("heroCanvas");
+    const canvas = document.getElementById("sceneCanvas");
     const ctx = canvas.getContext("2d");
-    const canvasCard = document.getElementById("canvasCard");
-    const stageHint = document.getElementById("stageHint");
 
-    let w = 480;
-    let h = 430;
+    let w = window.innerWidth;
+    let h = window.innerHeight;
     let scale = 1;
 
     function resize() {
-      const rect = canvasCard.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = rect.width || 480;
-      h = rect.height || 430;
+      w = window.innerWidth;
+      h = window.innerHeight;
 
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      scale = Math.min(w, h) * 0.0024;
+      scale = Math.min(w, h) * 0.0022;
     }
 
     window.addEventListener("resize", resize);
     resize();
 
-    // Animation timeline states:
-    // phase 0: walking in with briefcase
-    // phase 1: bending down to place briefcase
-    // phase 2: standing up & extending hand to summon login card
-    // phase 3: idle breathing + glowing portal beam
-    // phase 4: closing briefcase & walking away (when clicked)
     let animStart = performance.now();
     let isClosing = false;
     let closeStart = 0;
-    let portalOpened = false;
+    let formOpen = false;
 
-    function setPortalState(open) {
-      if (portalOpened === open) return;
-      portalOpened = open;
-      document.body.classList.toggle("portal-open", open);
-      stageHint.innerHTML = open
-        ? '<i class="bi bi-unlock-fill me-1"></i>Login form unlocked! Enter your credentials'
-        : '<i class="bi bi-briefcase me-1"></i>Click the scene to summon the login form';
+    function setFormOpen(open) {
+      if (formOpen === open) return;
+      formOpen = open;
+      document.body.classList.toggle("form-open", open);
     }
 
-    canvasCard.addEventListener("click", () => {
-      if (!isClosing && portalOpened) {
+    // Click background/character to replay or close like in video
+    canvas.addEventListener("click", () => {
+      if (!isClosing && formOpen) {
         isClosing = true;
         closeStart = performance.now();
-        setPortalState(false);
+        setFormOpen(false);
       } else {
         isClosing = false;
         animStart = performance.now();
@@ -385,7 +303,7 @@
       return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     }
 
-    function drawRoundedRect(x, y, rw, rh, r) {
+    function roundRectPath(x, y, rw, rh, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
       ctx.lineTo(x + rw - r, y);
@@ -399,302 +317,281 @@
       ctx.closePath();
     }
 
-    function drawSnowFloor(floorY) {
-      // Soft white/ice ground mound like the video
-      const grad = ctx.createLinearGradient(0, floorY - 12, 0, h);
-      grad.addColorStop(0, "#f8fafc");
-      grad.addColorStop(0.35, "#e2e8f0");
-      grad.addColorStop(1, "#94a3b8");
-
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(0, floorY + 8);
-      ctx.bezierCurveTo(w * 0.3, floorY - 10, w * 0.7, floorY - 8, w, floorY + 10);
-      ctx.lineTo(w, h);
-      ctx.lineTo(0, h);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    function drawBriefcase(bx, by, openAmount, s) {
+    function drawBriefcase(bx, by, beamProgress, s) {
       ctx.save();
       ctx.translate(bx, by);
       ctx.scale(s, s);
 
-      // Ground shadow
-      ctx.fillStyle = "rgba(15, 23, 42, 0.25)";
+      // Soft ground shadow
+      ctx.fillStyle = "rgba(10, 20, 60, 0.32)";
       ctx.beginPath();
-      ctx.ellipse(0, 26, 26, 6, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 22, 25, 6, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Glowing light coming out when opened
-      if (openAmount > 0.05) {
-        const beamGrad = ctx.createLinearGradient(0, 0, 120 * openAmount, -130 * openAmount);
-        beamGrad.addColorStop(0, `rgba(255, 255, 255, ${0.75 * openAmount})`);
-        beamGrad.addColorStop(0.5, `rgba(147, 197, 253, ${0.35 * openAmount})`);
-        beamGrad.addColorStop(1, "rgba(59, 130, 246, 0)");
+      // Volumetric light beam projecting up-right into the Login Card (just like frame 00:04.000)
+      if (beamProgress > 0.02) {
+        const targetX = (w * 0.24) / s;
+        const targetY = (-h * 0.34) / s;
+
+        const beamGrad = ctx.createLinearGradient(0, -6, targetX, targetY);
+        beamGrad.addColorStop(0, `rgba(255, 255, 255, ${0.85 * beamProgress})`);
+        beamGrad.addColorStop(0.45, `rgba(191, 219, 254, ${0.38 * beamProgress})`);
+        beamGrad.addColorStop(1, "rgba(147, 197, 253, 0)");
 
         ctx.fillStyle = beamGrad;
         ctx.beginPath();
-        ctx.moveTo(-14, -4);
-        ctx.lineTo(18, -4);
-        ctx.lineTo(135 * openAmount, -150 * openAmount);
-        ctx.lineTo(25 * openAmount, -165 * openAmount);
+        ctx.moveTo(-14, -6);
+        ctx.lineTo(14, -6);
+        ctx.lineTo(targetX + 120 * beamProgress, targetY + 85 * beamProgress);
+        ctx.lineTo(targetX - 110 * beamProgress, targetY - 95 * beamProgress);
         ctx.closePath();
         ctx.fill();
       }
 
-      // Briefcase body (3D leather brown)
-      const bodyGrad = ctx.createLinearGradient(-22, -16, 22, 24);
+      // Briefcase body (3D brown leather)
+      const bodyGrad = ctx.createLinearGradient(-20, -12, 20, 20);
       bodyGrad.addColorStop(0, "#b45309");
-      bodyGrad.addColorStop(0.5, "#92400e");
+      bodyGrad.addColorStop(0.55, "#92400e");
       bodyGrad.addColorStop(1, "#78350f");
 
       ctx.fillStyle = bodyGrad;
-      drawRoundedRect(-22, -12, 44, 36, 6);
+      roundRectPath(-20, -11, 40, 31, 5);
       ctx.fill();
 
-      // Side 3D depth
+      // Right 3D side panel
       ctx.fillStyle = "#451a03";
-      drawRoundedRect(16, -12, 6, 36, 3);
+      roundRectPath(15, -11, 5, 31, 2.5);
       ctx.fill();
 
-      // Top flap (lifts up when openAmount increases)
+      // Top lid (opens slightly when beam is active)
       ctx.save();
       ctx.translate(0, -10);
-      ctx.scale(1, 1 - openAmount * 0.65);
+      ctx.scale(1, 1 - beamProgress * 0.55);
       ctx.fillStyle = "#d97706";
-      drawRoundedRect(-22, -3, 44, 15, 5);
+      roundRectPath(-20, -2, 40, 13, 4);
       ctx.fill();
 
-      // Gold clasps
+      // Gold locks
       ctx.fillStyle = "#fde047";
-      ctx.fillRect(-13, 8, 5, 5);
-      ctx.fillRect(8, 8, 5, 5);
+      ctx.fillRect(-12, 7, 4.5, 4.5);
+      ctx.fillRect(7.5, 7, 4.5, 4.5);
       ctx.restore();
 
       // Handle
       ctx.strokeStyle = "#451a03";
-      ctx.lineWidth = 3.5;
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
-      ctx.arc(0, -13, 7, Math.PI, 0);
+      ctx.arc(0, -12, 6.5, Math.PI, 0);
       ctx.stroke();
 
       ctx.restore();
     }
 
-    function drawCharacter(cx, cy, opts, s) {
-      const { walkCycle, bend, armExtend, idleBob } = opts;
+    function drawCharacter(cx, cy, state, s) {
+      const { walkPhase, crouch, armRaise, idleFloat } = state;
       ctx.save();
-      ctx.translate(cx, cy + idleBob);
+      ctx.translate(cx, cy + idleFloat);
       ctx.scale(s, s);
 
-      // Floor shadow under feet
-      ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+      // Ground shadow
+      ctx.fillStyle = "rgba(10, 20, 60, 0.34)";
       ctx.beginPath();
-      ctx.ellipse(0, 92, 30, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 88, 28, 7, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      const legSwing = Math.sin(walkCycle) * 18;
+      const swing = Math.sin(walkPhase) * 20;
+      const kneeBend = crouch * 14;
 
-      // Back Leg
+      // Back Leg (Dark jeans)
       ctx.save();
-      ctx.translate(-6, 36);
-      ctx.rotate((-legSwing * Math.PI) / 180);
+      ctx.translate(-5, 34 + kneeBend * 0.5);
+      ctx.rotate((-swing * Math.PI) / 180);
       ctx.fillStyle = "#1e293b";
-      drawRoundedRect(-7, 0, 14, 48, 7);
+      roundRectPath(-6.5, 0, 13, 46 - kneeBend * 0.4, 6.5);
       ctx.fill();
-      // Shoe
-      ctx.fillStyle = "#0f172a";
-      drawRoundedRect(-7, 44, 21, 10, 5);
-      ctx.fill();
-      ctx.restore();
-
-      // Front Leg
-      ctx.save();
-      ctx.translate(6, 36);
-      ctx.rotate((legSwing * Math.PI) / 180);
-      ctx.fillStyle = "#334155";
-      drawRoundedRect(-7, 0, 14, 48, 7);
-      ctx.fill();
-      // Shoe
-      ctx.fillStyle = "#0f172a";
-      drawRoundedRect(-7, 44, 22, 10, 5);
-      ctx.fill();
-      ctx.restore();
-
-      // Upper body group (rotates slightly when bending down)
-      ctx.save();
-      ctx.translate(0, 36);
-      ctx.rotate((bend * 34 * Math.PI) / 180);
-
-      // Torso (3D shaded navy/slate jacket)
-      const torsoGrad = ctx.createLinearGradient(-18, -56, 18, 0);
-      torsoGrad.addColorStop(0, "#475569");
-      torsoGrad.addColorStop(1, "#1e293b");
-      ctx.fillStyle = torsoGrad;
-      drawRoundedRect(-17, -56, 34, 58, 12);
-      ctx.fill();
-
-      // Shirt collar & tie accent
+      // White sneaker
       ctx.fillStyle = "#f8fafc";
-      ctx.beginPath();
-      ctx.moveTo(-6, -55);
-      ctx.lineTo(6, -55);
-      ctx.lineTo(0, -40);
-      ctx.closePath();
+      roundRectPath(-6.5, 42 - kneeBend * 0.4, 20, 9, 4.5);
+      ctx.fill();
+      ctx.restore();
+
+      // Front Leg (Dark jeans)
+      ctx.save();
+      ctx.translate(5, 34 + kneeBend * 0.5);
+      ctx.rotate((swing * Math.PI) / 180);
+      ctx.fillStyle = "#334155";
+      roundRectPath(-6.5, 0, 13, 46 - kneeBend * 0.4, 6.5);
+      ctx.fill();
+      // White sneaker
+      ctx.fillStyle = "#ffffff";
+      roundRectPath(-6.5, 42 - kneeBend * 0.4, 21, 9, 4.5);
+      ctx.fill();
+      ctx.restore();
+
+      // Torso & Head group (leans forward when placing/picking briefcase)
+      ctx.save();
+      ctx.translate(0, 35 + kneeBend);
+      ctx.rotate((crouch * 46 * Math.PI) / 180);
+
+      // Sweater / Jacket (Light grey/slate 3D shading like video)
+      const jacketGrad = ctx.createLinearGradient(-16, -54, 16, 0);
+      jacketGrad.addColorStop(0, "#cbd5e1");
+      jacketGrad.addColorStop(0.6, "#94a3b8");
+      jacketGrad.addColorStop(1, "#64748b");
+      ctx.fillStyle = jacketGrad;
+      roundRectPath(-16, -54, 32, 55, 11);
       ctx.fill();
 
-      ctx.fillStyle = "#3b82f6";
+      // Inner shirt collar
+      ctx.fillStyle = "#1e293b";
       ctx.beginPath();
-      ctx.moveTo(-2, -52);
-      ctx.lineTo(2, -52);
-      ctx.lineTo(3, -30);
-      ctx.lineTo(0, -26);
-      ctx.lineTo(-3, -30);
+      ctx.moveTo(-5, -53);
+      ctx.lineTo(5, -53);
+      ctx.lineTo(0, -42);
       ctx.closePath();
       ctx.fill();
 
       // Head
       ctx.save();
-      ctx.translate(2, -74);
-      const headGrad = ctx.createRadialGradient(-4, -4, 3, 0, 0, 18);
-      headGrad.addColorStop(0, "#fed7aa");
-      headGrad.addColorStop(1, "#fdba74");
-      ctx.fillStyle = headGrad;
+      ctx.translate(2, -71);
+      const skinGrad = ctx.createRadialGradient(-4, -4, 2, 0, 0, 16);
+      skinGrad.addColorStop(0, "#fed7aa");
+      skinGrad.addColorStop(1, "#fdba74");
+      ctx.fillStyle = skinGrad;
       ctx.beginPath();
-      ctx.arc(0, 0, 16, 0, Math.PI * 2);
+      ctx.arc(0, 0, 15, 0, Math.PI * 2);
       ctx.fill();
 
-      // Hair (blonde/brown 3D cap like video 2)
-      ctx.fillStyle = "#eab308";
+      // Blonde 3D stylized hair (matching video character)
+      ctx.fillStyle = "#facc15";
       ctx.beginPath();
-      ctx.arc(-2, -4, 16.5, Math.PI * 0.9, Math.PI * 2.08);
-      ctx.quadraticCurveTo(10, -8, -14, -4);
+      ctx.arc(-2, -4, 15.5, Math.PI * 0.88, Math.PI * 2.1);
+      ctx.quadraticCurveTo(9, -7, -14, -4);
       ctx.fill();
 
-      // Eye looking right toward form
+      // Eye
       ctx.fillStyle = "#0f172a";
       ctx.beginPath();
-      ctx.arc(8, -1, 2.2, 0, Math.PI * 2);
+      ctx.arc(7.5, -1, 2, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // Right Arm (gestures open toward the login card!)
+      // Right Arm (reaches down for briefcase, then extends out to present form!)
       ctx.save();
-      ctx.translate(8, -46);
-      const targetAngle = bend > 0.1
-        ? 35 * bend
-        : -68 * armExtend - Math.sin(walkCycle) * 14 * (1 - armExtend);
-      ctx.rotate((targetAngle * Math.PI) / 180);
+      ctx.translate(6, -45);
+      const armAngle = crouch > 0.1
+        ? 25 * crouch
+        : -82 * armRaise - Math.sin(walkPhase) * 16 * (1 - armRaise);
+      ctx.rotate((armAngle * Math.PI) / 180);
 
-      ctx.fillStyle = "#475569";
-      drawRoundedRect(-6, 0, 12, 42, 6);
+      ctx.fillStyle = "#94a3b8";
+      roundRectPath(-5.5, 0, 11, 40, 5.5);
       ctx.fill();
 
       // Hand
       ctx.fillStyle = "#fdba74";
       ctx.beginPath();
-      ctx.arc(0, 44, 6, 0, Math.PI * 2);
+      ctx.arc(0, 42, 5.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      ctx.restore(); // end torso
-      ctx.restore(); // end character
+      ctx.restore(); // End torso
+      ctx.restore(); // End character
     }
 
-    function render(now) {
+    function animate(now) {
       ctx.clearRect(0, 0, w, h);
 
-      const floorY = h * 0.78;
-      drawSnowFloor(floorY);
+      const isMobile = w <= 768;
+      const groundY = isMobile ? h * 0.84 : h * 0.66;
+      const startX = -60;
+      const standX = isMobile ? w * 0.34 : w * 0.25;
+      const bagX = standX + 48 * scale;
+      const bagGroundY = groundY - 14 * scale;
 
-      const startX = -50;
-      const stopX = w * 0.34;
-      const bagX = stopX + 46 * scale;
-      const bagFloorY = floorY - 18 * scale;
-
-      let charX = stopX;
-      let walkCycle = 0;
-      let bend = 0;
-      let armExtend = 0;
-      let bagOpen = 0;
-      let bagInHand = false;
+      let charX = standX;
+      let walkPhase = 0;
+      let crouch = 0;
+      let armRaise = 0;
+      let beamProgress = 0;
+      let carryingBag = false;
 
       if (!isClosing) {
-        const elapsed = (now - animStart) / 1000;
+        const tSec = (now - animStart) / 1000;
 
-        if (elapsed < 1.35) {
-          // 1. Walk in carrying briefcase
-          const t = easeOutCubic(elapsed / 1.35);
-          charX = startX + (stopX - startX) * t;
-          walkCycle = elapsed * 11;
-          bagInHand = true;
-        } else if (elapsed < 2.15) {
-          // 2. Bend down to place briefcase on ground
-          const t = (elapsed - 1.35) / 0.8;
-          bend = Math.sin(t * Math.PI);
-          bagInHand = t < 0.5;
-        } else if (elapsed < 2.85) {
-          // 3. Stand up, extend arm & open briefcase portal
-          const t = easeOutCubic((elapsed - 2.15) / 0.7);
-          armExtend = t;
-          bagOpen = t;
-          if (t > 0.45) setPortalState(true);
+        if (tSec < 1.3) {
+          // Step 1: Walk in from left carrying briefcase
+          const p = easeOutCubic(tSec / 1.3);
+          charX = startX + (standX - startX) * p;
+          walkPhase = tSec * 12;
+          carryingBag = true;
+        } else if (tSec < 2.1) {
+          // Step 2: Crouch down & place briefcase
+          const p = (tSec - 1.3) / 0.8;
+          crouch = Math.sin(p * Math.PI);
+          carryingBag = p < 0.5;
+        } else if (tSec < 2.8) {
+          // Step 3: Stand up, extend arm & project light beam + pop out form
+          const p = easeOutCubic((tSec - 2.1) / 0.7);
+          armRaise = p;
+          beamProgress = p;
+          if (p > 0.35) setFormOpen(true);
         } else {
-          // 4. Idle breathing with open portal
-          armExtend = 1;
-          bagOpen = 1;
-          setPortalState(true);
+          // Step 4: Hold pose with glowing beam
+          armRaise = 1;
+          beamProgress = 1;
+          setFormOpen(true);
         }
       } else {
-        // Reverse sequence when user clicks to close
-        const elapsed = (now - closeStart) / 1000;
-        if (elapsed < 0.55) {
-          const t = 1 - easeInOutQuad(elapsed / 0.55);
-          armExtend = t;
-          bagOpen = t;
-        } else if (elapsed < 1.15) {
-          const t = (elapsed - 0.55) / 0.6;
-          bend = Math.sin(t * Math.PI);
-          bagInHand = t > 0.5;
-        } else if (elapsed < 2.3) {
-          const t = easeInOutQuad((elapsed - 1.15) / 1.15);
-          charX = stopX - (stopX - startX) * t;
-          walkCycle = elapsed * 11;
-          bagInHand = true;
+        // Reverse animation when clicked (just like second half of video)
+        const tSec = (now - closeStart) / 1000;
+        if (tSec < 0.55) {
+          const p = 1 - easeInOutQuad(tSec / 0.55);
+          armRaise = p;
+          beamProgress = p;
+        } else if (tSec < 1.2) {
+          const p = (tSec - 0.55) / 0.65;
+          crouch = Math.sin(p * Math.PI);
+          carryingBag = p > 0.5;
+        } else if (tSec < 2.4) {
+          const p = easeInOutQuad((tSec - 1.2) / 1.2);
+          charX = standX - (standX - startX) * p;
+          walkPhase = tSec * 12;
+          carryingBag = true;
         } else {
           charX = startX;
-          bagInHand = true;
+          carryingBag = true;
         }
       }
 
-      const idleBob = walkCycle === 0 ? Math.sin(now * 0.003) * 2 : Math.abs(Math.sin(walkCycle)) * -3;
+      const idleFloat = walkPhase === 0
+        ? Math.sin(now * 0.0032) * 2
+        : Math.abs(Math.sin(walkPhase)) * -3.5;
 
-      // Draw Briefcase (either in hand while walking or placed on snow floor)
-      if (bagInHand) {
-        const handX = charX + 16 * scale + Math.sin(walkCycle) * 8 * scale;
-        const handY = floorY - 46 * scale + bend * 28 * scale + idleBob;
-        drawBriefcase(handX, handY, 0, scale * 0.88);
+      // Render Briefcase
+      if (carryingBag) {
+        const bx = charX + 14 * scale + Math.sin(walkPhase) * 9 * scale;
+        const by = groundY - 42 * scale + crouch * 26 * scale + idleFloat;
+        drawBriefcase(bx, by, 0, scale * 0.9);
       } else {
-        drawBriefcase(bagX, bagFloorY, bagOpen, scale);
+        drawBriefcase(bagX, bagGroundY, beamProgress, scale);
       }
 
-      // Draw Character
+      // Render Character
       drawCharacter(
         charX,
-        floorY - 92 * scale,
-        { walkCycle, bend, armExtend, idleBob },
+        groundY - 88 * scale,
+        { walkPhase, crouch, armRaise, idleFloat },
         scale
       );
 
-      requestAnimationFrame(render);
+      requestAnimationFrame(animate);
     }
 
-    requestAnimationFrame(render);
+    requestAnimationFrame(animate);
 
     // =====================================================
-    // 2. STAFFHUB LOGIN HANDLER (ADMIN & EMPLOYEE)
+    // 2. STAFFHUB LOGIN LOGIC (ADMIN & EMPLOYEE)
     // =====================================================
     const toggleBtn = document.getElementById("togglePass");
     const passInput = document.getElementById("password");
@@ -706,7 +603,7 @@
       });
     }
 
-    // Quick demo fill
+    // Demo quick-fill buttons
     document.querySelectorAll(".demo-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.getElementById("username").value = btn.dataset.user;
@@ -714,7 +611,7 @@
       });
     });
 
-    // Submit login
+    // Form submit
     document.getElementById("loginForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const username = document.getElementById("username").value.trim();
@@ -725,7 +622,7 @@
           icon,
           title,
           text,
-          background: "#0c0e12",
+          background: "#0f172a",
           color: "#f8fafc",
           confirmButtonColor: "#2563eb"
         });
