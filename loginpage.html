@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lamp Login | StaffHub</title>
+<title>Interactive Login | StaffHub</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,9 +15,9 @@
     --line: #1f242e;
     --ink: #f8fafc;
     --muted: #8b95a7;
-    --accent: #facc15;
-    --accent-glow: rgba(250, 204, 21, 0.35);
     --blue: #2563eb;
+    --blue-light: #3b82f6;
+    --blue-glow: rgba(37, 99, 235, 0.38);
   }
 
   * {
@@ -35,18 +35,18 @@
     position: relative;
   }
 
-  /* Warm lamp ambient glow across background */
+  /* Ambient glow when briefcase opens */
   .ambient-glow {
     position: fixed;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(circle at 26% 36%, rgba(250, 204, 21, 0.14), transparent 48%);
+    background: radial-gradient(circle at 28% 50%, rgba(37, 99, 235, 0.2), transparent 52%);
     opacity: 0;
     transition: opacity 0.6s ease;
     z-index: 0;
   }
 
-  body.lamp-on .ambient-glow {
+  body.portal-open .ambient-glow {
     opacity: 1;
   }
 
@@ -55,157 +55,69 @@
     z-index: 1;
     min-height: 100vh;
     display: grid;
-    grid-template-columns: 1fr 1.15fr;
+    grid-template-columns: 1.05fr 1fr;
     align-items: center;
-    max-width: 1180px;
+    max-width: 1200px;
     margin: 0 auto;
     padding: 2rem;
-    gap: 3rem;
+    gap: 2.5rem;
   }
 
-  /* LEFT: LAMP & PULL CORD */
-  .lamp-zone {
+  /* LEFT: 3D BRIEFCASE CHARACTER STAGE */
+  .character-zone {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
-    min-height: 520px;
-    position: relative;
+    justify-content: center;
   }
 
-  .lamp-hint {
+  .stage-hint {
     font-size: 0.85rem;
     color: var(--muted);
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.85rem;
     text-align: center;
-    transition: opacity 0.4s ease, color 0.4s ease;
+    transition: color 0.35s ease;
   }
 
-  body.lamp-on .lamp-hint {
-    color: var(--accent);
+  body.portal-open .stage-hint {
+    color: #60a5fa;
   }
 
-  .lamp-assembly {
-    position: relative;
-    width: 240px;
+  .canvas-card {
+    width: 100%;
+    max-width: 480px;
     height: 430px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    border-radius: 24px;
+    background: radial-gradient(circle at 50% 35%, #2563eb 0%, #1d4ed8 58%, #0f172a 100%);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 35px rgba(37, 99, 235, 0.22);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
     user-select: none;
   }
 
-  /* Cord hanging from top */
-  .top-wire {
-    width: 3px;
-    height: 110px;
-    background: linear-gradient(180deg, #1a1d24, #3b4252);
+  #heroCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
   }
 
-  /* Lamp shade */
-  .lamp-shade {
-    width: 150px;
-    height: 78px;
-    background: linear-gradient(180deg, #272c37 0%, #14171f 100%);
-    border-radius: 75px 75px 14px 14px;
-    border: 1px solid #343b4a;
-    position: relative;
-    z-index: 4;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.85);
-    transition: box-shadow 0.45s ease, border-color 0.45s ease;
-  }
-
-  body.lamp-on .lamp-shade {
-    border-color: rgba(250, 204, 21, 0.55);
-    box-shadow: 0 0 35px rgba(250, 204, 21, 0.25);
-  }
-
-  /* Bulb underneath shade */
-  .lamp-bulb {
-    width: 36px;
-    height: 20px;
-    background: #2b303c;
-    border-radius: 0 0 20px 20px;
-    margin-top: -4px;
-    z-index: 3;
-    transition: background 0.35s ease, box-shadow 0.35s ease;
-  }
-
-  body.lamp-on .lamp-bulb {
-    background: #fef08a;
-    box-shadow: 0 6px 28px 8px rgba(250, 204, 21, 0.85), 0 0 65px 22px rgba(250, 204, 21, 0.4);
-  }
-
-  /* Light cone beam */
-  .light-cone {
+  .canvas-badge {
     position: absolute;
-    top: 196px;
+    bottom: 14px;
     left: 50%;
     transform: translateX(-50%);
-    width: 340px;
-    height: 250px;
-    background: linear-gradient(
-      180deg,
-      rgba(250, 204, 21, 0.28) 0%,
-      rgba(250, 204, 21, 0.08) 55%,
-      rgba(250, 204, 21, 0) 100%
-    );
-    clip-path: polygon(34% 0%, 66% 0%, 100% 100%, 0% 100%);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.5s ease;
-    z-index: 2;
-  }
-
-  body.lamp-on .light-cone {
-    opacity: 1;
-  }
-
-  /* Pull string cord */
-  .pull-cord {
-    position: absolute;
-    top: 185px;
-    right: 52px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    cursor: pointer;
-    z-index: 6;
-    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .pull-cord:hover .cord-knob {
-    transform: scale(1.15);
-    background: var(--accent);
-    color: #000;
-  }
-
-  .pull-cord.pulled {
-    transform: translateY(22px);
-  }
-
-  .cord-line {
-    width: 2px;
-    height: 95px;
-    background: #64748b;
-  }
-
-  .cord-knob {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: #1e2430;
-    border: 2px solid #94a3b8;
+    background: rgba(12, 14, 18, 0.72);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     color: #e2e8f0;
-    display: grid;
-    place-items: center;
-    font-size: 0.7rem;
-    transition: all 0.2s ease;
-  }
-
-  body.lamp-on .cord-knob {
-    border-color: var(--accent);
-    color: var(--accent);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    pointer-events: none;
+    white-space: nowrap;
   }
 
   /* RIGHT: LOGIN FORM CARD */
@@ -219,22 +131,36 @@
     max-width: 430px;
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 20px;
+    border-radius: 22px;
     padding: 2.25rem;
-    opacity: 0.22;
-    transform: translateY(14px) scale(0.985);
-    filter: blur(2px);
+    opacity: 0.18;
+    transform: translateY(18px) scale(0.97);
+    filter: blur(3px);
     pointer-events: none;
-    transition: opacity 0.55s ease, transform 0.55s ease, filter 0.55s ease, border-color 0.55s ease, box-shadow 0.55s ease;
+    transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease, border-color 0.55s ease, box-shadow 0.55s ease;
   }
 
-  body.lamp-on .login-box {
+  body.portal-open .login-box {
     opacity: 1;
     transform: translateY(0) scale(1);
     filter: blur(0);
     pointer-events: auto;
-    border-color: rgba(250, 204, 21, 0.28);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(250, 204, 21, 0.08);
+    border-color: rgba(59, 130, 246, 0.4);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92), 0 0 42px rgba(37, 99, 235, 0.16);
+  }
+
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: rgba(37, 99, 235, 0.16);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    color: #60a5fa;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    margin-bottom: 0.9rem;
   }
 
   .login-box h1 {
@@ -271,26 +197,26 @@
 
   .form-control:focus {
     background: #181d28;
-    border-color: var(--accent);
+    border-color: var(--blue-light);
     color: #fff;
-    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.16);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
   }
 
-  .btn-lamp {
-    background: var(--accent);
-    color: #09090b;
+  .btn-signin {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
     border: none;
     border-radius: 11px;
     font-weight: 700;
     padding: 0.75rem 1.2rem;
     width: 100%;
-    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
   }
 
-  .btn-lamp:hover {
-    background: #fde047;
+  .btn-signin:hover {
+    filter: brightness(1.1);
     transform: translateY(-1px);
-    box-shadow: 0 10px 24px var(--accent-glow);
+    box-shadow: 0 10px 24px var(--blue-glow);
   }
 
   .demo-row {
@@ -315,24 +241,19 @@
   }
 
   .demo-btn:hover {
-    border-color: var(--accent);
+    border-color: var(--blue-light);
     color: #fff;
-    background: rgba(250, 204, 21, 0.1);
+    background: rgba(37, 99, 235, 0.16);
   }
 
-  @media (max-width: 860px) {
+  @media (max-width: 880px) {
     .stage {
       grid-template-columns: 1fr;
-      gap: 1.25rem;
+      gap: 1.5rem;
       padding: 1.25rem;
     }
-    .lamp-zone {
-      min-height: 310px;
-    }
-    .lamp-assembly {
+    .canvas-card {
       height: 310px;
-      transform: scale(0.76);
-      transform-origin: top center;
     }
   }
 </style>
@@ -341,30 +262,28 @@
   <div class="ambient-glow"></div>
 
   <main class="stage">
-    <!-- Left: Interactive Lamp -->
-    <section class="lamp-zone">
-      <p class="lamp-hint" id="lampHint">
-        <i class="bi bi-arrow-down-circle me-1"></i>Pull the string to turn on the login form
+    <!-- Left: Interactive Briefcase Character -->
+    <section class="character-zone">
+      <p class="stage-hint" id="stageHint">
+        <i class="bi bi-briefcase me-1"></i>Bringing your StaffHub login portal...
       </p>
 
-      <div class="lamp-assembly">
-        <div class="top-wire"></div>
-        <div class="lamp-shade" id="lampShade" title="Click to toggle lamp"></div>
-        <div class="lamp-bulb"></div>
-        <div class="light-cone"></div>
-
-        <div class="pull-cord" id="pullCord" title="Pull cord to toggle lamp" role="button" tabindex="0" aria-label="Pull string to toggle lamp">
-          <div class="cord-line"></div>
-          <div class="cord-knob"><i class="bi bi-power"></i></div>
+      <div class="canvas-card" id="canvasCard" title="Click to toggle animation">
+        <canvas id="heroCanvas"></canvas>
+        <div class="canvas-badge" id="canvasBadge">
+          <i class="bi bi-hand-index-thumb me-1"></i>Click character to close / reopen
         </div>
       </div>
     </section>
 
-    <!-- Right: Login Card -->
+    <!-- Right: StaffHub Login Card -->
     <section class="form-zone">
       <div class="login-box" id="loginBox">
+        <div class="brand-pill">
+          <i class="bi bi-people-fill"></i> StaffHub Portal
+        </div>
         <h1>Welcome Back</h1>
-        <p class="sub">Sign in to continue to StaffHub</p>
+        <p class="sub">Sign in to continue to Employee Management</p>
 
         <form id="loginForm" novalidate>
           <div class="mb-3">
@@ -374,17 +293,22 @@
 
           <div class="mb-4">
             <label class="form-label" for="password">Password</label>
-            <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+            <div class="input-group">
+              <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+              <button class="btn btn-outline-secondary" type="button" id="togglePass" style="border-color:#262d3d;background:#141821;color:#94a3b8;">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
           </div>
 
-          <button type="submit" class="btn-lamp">
+          <button type="submit" class="btn-signin">
             Sign In <i class="bi bi-arrow-right ms-1"></i>
           </button>
         </form>
 
         <div class="demo-row">
           <button type="button" class="demo-btn" data-user="admin" data-pass="1234">
-            <i class="bi bi-shield-check text-warning me-1"></i>Admin
+            <i class="bi bi-shield-check text-primary me-1"></i>Admin
           </button>
           <button type="button" class="demo-btn" data-user="employee" data-pass="456">
             <i class="bi bi-person text-info me-1"></i>Employee
@@ -395,29 +319,392 @@
   </main>
 
   <script>
-    const pullCord = document.getElementById("pullCord");
-    const lampShade = document.getElementById("lampShade");
-    const lampHint = document.getElementById("lampHint");
-    const loginForm = document.getElementById("loginForm");
+    // =====================================================
+    // 1. 3D-STYLE BRIEFCASE CHARACTER CANVAS ANIMATION
+    // =====================================================
+    const canvas = document.getElementById("heroCanvas");
+    const ctx = canvas.getContext("2d");
+    const canvasCard = document.getElementById("canvasCard");
+    const stageHint = document.getElementById("stageHint");
 
-    function toggleLamp() {
-      pullCord.classList.add("pulled");
-      setTimeout(() => pullCord.classList.remove("pulled"), 220);
+    let w = 480;
+    let h = 430;
+    let scale = 1;
 
-      const isOn = document.body.classList.toggle("lamp-on");
-      lampHint.innerHTML = isOn
-        ? '<i class="bi bi-lightbulb-fill me-1"></i>Pull again to turn off'
-        : '<i class="bi bi-arrow-down-circle me-1"></i>Pull the string to turn on the login form';
+    function resize() {
+      const rect = canvasCard.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = rect.width || 480;
+      h = rect.height || 430;
+
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      scale = Math.min(w, h) * 0.0024;
     }
 
-    pullCord.addEventListener("click", toggleLamp);
-    pullCord.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        toggleLamp();
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Animation timeline states:
+    // phase 0: walking in with briefcase
+    // phase 1: bending down to place briefcase
+    // phase 2: standing up & extending hand to summon login card
+    // phase 3: idle breathing + glowing portal beam
+    // phase 4: closing briefcase & walking away (when clicked)
+    let animStart = performance.now();
+    let isClosing = false;
+    let closeStart = 0;
+    let portalOpened = false;
+
+    function setPortalState(open) {
+      if (portalOpened === open) return;
+      portalOpened = open;
+      document.body.classList.toggle("portal-open", open);
+      stageHint.innerHTML = open
+        ? '<i class="bi bi-unlock-fill me-1"></i>Login form unlocked! Enter your credentials'
+        : '<i class="bi bi-briefcase me-1"></i>Click the scene to summon the login form';
+    }
+
+    canvasCard.addEventListener("click", () => {
+      if (!isClosing && portalOpened) {
+        isClosing = true;
+        closeStart = performance.now();
+        setPortalState(false);
+      } else {
+        isClosing = false;
+        animStart = performance.now();
       }
     });
-    lampShade.addEventListener("click", toggleLamp);
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function easeInOutQuad(t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    function drawRoundedRect(x, y, rw, rh, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + rw - r, y);
+      ctx.quadraticCurveTo(x + rw, y, x + rw, y + r);
+      ctx.lineTo(x + rw, y + rh - r);
+      ctx.quadraticCurveTo(x + rw, y + rh, x + rw - r, y + rh);
+      ctx.lineTo(x + r, y + rh);
+      ctx.quadraticCurveTo(x, y + rh, x, y + rh - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawSnowFloor(floorY) {
+      // Soft white/ice ground mound like the video
+      const grad = ctx.createLinearGradient(0, floorY - 12, 0, h);
+      grad.addColorStop(0, "#f8fafc");
+      grad.addColorStop(0.35, "#e2e8f0");
+      grad.addColorStop(1, "#94a3b8");
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, floorY + 8);
+      ctx.bezierCurveTo(w * 0.3, floorY - 10, w * 0.7, floorY - 8, w, floorY + 10);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawBriefcase(bx, by, openAmount, s) {
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.scale(s, s);
+
+      // Ground shadow
+      ctx.fillStyle = "rgba(15, 23, 42, 0.25)";
+      ctx.beginPath();
+      ctx.ellipse(0, 26, 26, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glowing light coming out when opened
+      if (openAmount > 0.05) {
+        const beamGrad = ctx.createLinearGradient(0, 0, 120 * openAmount, -130 * openAmount);
+        beamGrad.addColorStop(0, `rgba(255, 255, 255, ${0.75 * openAmount})`);
+        beamGrad.addColorStop(0.5, `rgba(147, 197, 253, ${0.35 * openAmount})`);
+        beamGrad.addColorStop(1, "rgba(59, 130, 246, 0)");
+
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(-14, -4);
+        ctx.lineTo(18, -4);
+        ctx.lineTo(135 * openAmount, -150 * openAmount);
+        ctx.lineTo(25 * openAmount, -165 * openAmount);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Briefcase body (3D leather brown)
+      const bodyGrad = ctx.createLinearGradient(-22, -16, 22, 24);
+      bodyGrad.addColorStop(0, "#b45309");
+      bodyGrad.addColorStop(0.5, "#92400e");
+      bodyGrad.addColorStop(1, "#78350f");
+
+      ctx.fillStyle = bodyGrad;
+      drawRoundedRect(-22, -12, 44, 36, 6);
+      ctx.fill();
+
+      // Side 3D depth
+      ctx.fillStyle = "#451a03";
+      drawRoundedRect(16, -12, 6, 36, 3);
+      ctx.fill();
+
+      // Top flap (lifts up when openAmount increases)
+      ctx.save();
+      ctx.translate(0, -10);
+      ctx.scale(1, 1 - openAmount * 0.65);
+      ctx.fillStyle = "#d97706";
+      drawRoundedRect(-22, -3, 44, 15, 5);
+      ctx.fill();
+
+      // Gold clasps
+      ctx.fillStyle = "#fde047";
+      ctx.fillRect(-13, 8, 5, 5);
+      ctx.fillRect(8, 8, 5, 5);
+      ctx.restore();
+
+      // Handle
+      ctx.strokeStyle = "#451a03";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(0, -13, 7, Math.PI, 0);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawCharacter(cx, cy, opts, s) {
+      const { walkCycle, bend, armExtend, idleBob } = opts;
+      ctx.save();
+      ctx.translate(cx, cy + idleBob);
+      ctx.scale(s, s);
+
+      // Floor shadow under feet
+      ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+      ctx.beginPath();
+      ctx.ellipse(0, 92, 30, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const legSwing = Math.sin(walkCycle) * 18;
+
+      // Back Leg
+      ctx.save();
+      ctx.translate(-6, 36);
+      ctx.rotate((-legSwing * Math.PI) / 180);
+      ctx.fillStyle = "#1e293b";
+      drawRoundedRect(-7, 0, 14, 48, 7);
+      ctx.fill();
+      // Shoe
+      ctx.fillStyle = "#0f172a";
+      drawRoundedRect(-7, 44, 21, 10, 5);
+      ctx.fill();
+      ctx.restore();
+
+      // Front Leg
+      ctx.save();
+      ctx.translate(6, 36);
+      ctx.rotate((legSwing * Math.PI) / 180);
+      ctx.fillStyle = "#334155";
+      drawRoundedRect(-7, 0, 14, 48, 7);
+      ctx.fill();
+      // Shoe
+      ctx.fillStyle = "#0f172a";
+      drawRoundedRect(-7, 44, 22, 10, 5);
+      ctx.fill();
+      ctx.restore();
+
+      // Upper body group (rotates slightly when bending down)
+      ctx.save();
+      ctx.translate(0, 36);
+      ctx.rotate((bend * 34 * Math.PI) / 180);
+
+      // Torso (3D shaded navy/slate jacket)
+      const torsoGrad = ctx.createLinearGradient(-18, -56, 18, 0);
+      torsoGrad.addColorStop(0, "#475569");
+      torsoGrad.addColorStop(1, "#1e293b");
+      ctx.fillStyle = torsoGrad;
+      drawRoundedRect(-17, -56, 34, 58, 12);
+      ctx.fill();
+
+      // Shirt collar & tie accent
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.moveTo(-6, -55);
+      ctx.lineTo(6, -55);
+      ctx.lineTo(0, -40);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#3b82f6";
+      ctx.beginPath();
+      ctx.moveTo(-2, -52);
+      ctx.lineTo(2, -52);
+      ctx.lineTo(3, -30);
+      ctx.lineTo(0, -26);
+      ctx.lineTo(-3, -30);
+      ctx.closePath();
+      ctx.fill();
+
+      // Head
+      ctx.save();
+      ctx.translate(2, -74);
+      const headGrad = ctx.createRadialGradient(-4, -4, 3, 0, 0, 18);
+      headGrad.addColorStop(0, "#fed7aa");
+      headGrad.addColorStop(1, "#fdba74");
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hair (blonde/brown 3D cap like video 2)
+      ctx.fillStyle = "#eab308";
+      ctx.beginPath();
+      ctx.arc(-2, -4, 16.5, Math.PI * 0.9, Math.PI * 2.08);
+      ctx.quadraticCurveTo(10, -8, -14, -4);
+      ctx.fill();
+
+      // Eye looking right toward form
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(8, -1, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Right Arm (gestures open toward the login card!)
+      ctx.save();
+      ctx.translate(8, -46);
+      const targetAngle = bend > 0.1
+        ? 35 * bend
+        : -68 * armExtend - Math.sin(walkCycle) * 14 * (1 - armExtend);
+      ctx.rotate((targetAngle * Math.PI) / 180);
+
+      ctx.fillStyle = "#475569";
+      drawRoundedRect(-6, 0, 12, 42, 6);
+      ctx.fill();
+
+      // Hand
+      ctx.fillStyle = "#fdba74";
+      ctx.beginPath();
+      ctx.arc(0, 44, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore(); // end torso
+      ctx.restore(); // end character
+    }
+
+    function render(now) {
+      ctx.clearRect(0, 0, w, h);
+
+      const floorY = h * 0.78;
+      drawSnowFloor(floorY);
+
+      const startX = -50;
+      const stopX = w * 0.34;
+      const bagX = stopX + 46 * scale;
+      const bagFloorY = floorY - 18 * scale;
+
+      let charX = stopX;
+      let walkCycle = 0;
+      let bend = 0;
+      let armExtend = 0;
+      let bagOpen = 0;
+      let bagInHand = false;
+
+      if (!isClosing) {
+        const elapsed = (now - animStart) / 1000;
+
+        if (elapsed < 1.35) {
+          // 1. Walk in carrying briefcase
+          const t = easeOutCubic(elapsed / 1.35);
+          charX = startX + (stopX - startX) * t;
+          walkCycle = elapsed * 11;
+          bagInHand = true;
+        } else if (elapsed < 2.15) {
+          // 2. Bend down to place briefcase on ground
+          const t = (elapsed - 1.35) / 0.8;
+          bend = Math.sin(t * Math.PI);
+          bagInHand = t < 0.5;
+        } else if (elapsed < 2.85) {
+          // 3. Stand up, extend arm & open briefcase portal
+          const t = easeOutCubic((elapsed - 2.15) / 0.7);
+          armExtend = t;
+          bagOpen = t;
+          if (t > 0.45) setPortalState(true);
+        } else {
+          // 4. Idle breathing with open portal
+          armExtend = 1;
+          bagOpen = 1;
+          setPortalState(true);
+        }
+      } else {
+        // Reverse sequence when user clicks to close
+        const elapsed = (now - closeStart) / 1000;
+        if (elapsed < 0.55) {
+          const t = 1 - easeInOutQuad(elapsed / 0.55);
+          armExtend = t;
+          bagOpen = t;
+        } else if (elapsed < 1.15) {
+          const t = (elapsed - 0.55) / 0.6;
+          bend = Math.sin(t * Math.PI);
+          bagInHand = t > 0.5;
+        } else if (elapsed < 2.3) {
+          const t = easeInOutQuad((elapsed - 1.15) / 1.15);
+          charX = stopX - (stopX - startX) * t;
+          walkCycle = elapsed * 11;
+          bagInHand = true;
+        } else {
+          charX = startX;
+          bagInHand = true;
+        }
+      }
+
+      const idleBob = walkCycle === 0 ? Math.sin(now * 0.003) * 2 : Math.abs(Math.sin(walkCycle)) * -3;
+
+      // Draw Briefcase (either in hand while walking or placed on snow floor)
+      if (bagInHand) {
+        const handX = charX + 16 * scale + Math.sin(walkCycle) * 8 * scale;
+        const handY = floorY - 46 * scale + bend * 28 * scale + idleBob;
+        drawBriefcase(handX, handY, 0, scale * 0.88);
+      } else {
+        drawBriefcase(bagX, bagFloorY, bagOpen, scale);
+      }
+
+      // Draw Character
+      drawCharacter(
+        charX,
+        floorY - 92 * scale,
+        { walkCycle, bend, armExtend, idleBob },
+        scale
+      );
+
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+
+    // =====================================================
+    // 2. STAFFHUB LOGIN HANDLER (ADMIN & EMPLOYEE)
+    // =====================================================
+    const toggleBtn = document.getElementById("togglePass");
+    const passInput = document.getElementById("password");
+    if (toggleBtn && passInput) {
+      toggleBtn.addEventListener("click", () => {
+        const isPass = passInput.type === "password";
+        passInput.type = isPass ? "text" : "password";
+        toggleBtn.innerHTML = isPass ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+      });
+    }
 
     // Quick demo fill
     document.querySelectorAll(".demo-btn").forEach((btn) => {
@@ -427,8 +714,8 @@
       });
     });
 
-    // StaffHub login handler
-    loginForm.addEventListener("submit", (e) => {
+    // Submit login
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const username = document.getElementById("username").value.trim();
       const password = document.getElementById("password").value.trim();
@@ -440,8 +727,13 @@
           text,
           background: "#0c0e12",
           color: "#f8fafc",
-          confirmButtonColor: "#eab308"
+          confirmButtonColor: "#2563eb"
         });
+
+      if (!username || !password) {
+        alertBox("warning", "Missing Details", "Please enter both username and password.");
+        return;
+      }
 
       if (username === "admin" && password === "1234") {
         localStorage.setItem("staffhub_role", "admin");
