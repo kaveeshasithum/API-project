@@ -688,19 +688,7 @@
       }
     }
 
-    function renderLoop(now) {
-      updateScene(now);
-      renderer.render(scene, camera);
-      requestAnimationFrame(renderLoop);
-    }
-    requestAnimationFrame(renderLoop);
-
-    window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
+ 
     // =====================================================
     // 5. STAFFHUB LOGIN HANDLER (ADMIN & EMPLOYEE)
     // =====================================================
