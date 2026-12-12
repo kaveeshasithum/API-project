@@ -741,7 +741,19 @@
         return;
       }
 
-  
+      if (username === "admin" && password === "1234") {
+        localStorage.setItem("staffhub_role", "admin");
+        alertBox("success", "Admin Login", "Welcome Admin! Redirecting...").then(() => {
+          window.location.href = "index.html";
+        });
+      } else if (username === "employee" && password === "456") {
+        localStorage.setItem("staffhub_role", "employee");
+        alertBox("success", "Employee Login", "Welcome Employee! Redirecting...").then(() => {
+          window.location.href = "employees.html";
+        });
+      } else {
+        alertBox("error", "Login Failed", "Wrong username or password!");
+      }
     });
   </script>
 </body>
