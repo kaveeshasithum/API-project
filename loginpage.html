@@ -714,6 +714,12 @@
       });
     }
 
+    document.querySelectorAll(".demo-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("username").value = btn.dataset.user;
+        document.getElementById("password").value = btn.dataset.pass;
+      });
+    });
 
     document.getElementById("loginForm").addEventListener("submit", (e) => {
       e.preventDefault();
