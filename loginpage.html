@@ -726,16 +726,7 @@
       const username = document.getElementById("username").value.trim();
       const password = document.getElementById("password").value.trim();
 
-      const alertBox = (icon, title, text) =>
-        Swal.fire({
-          icon,
-          title,
-          text,
-          background: "#0f172a",
-          color: "#f8fafc",
-          confirmButtonColor: "#2563eb"
-        });
-
+     
       if (!username || !password) {
         alertBox("warning", "Missing Details", "Please enter both username and password.");
         return;
