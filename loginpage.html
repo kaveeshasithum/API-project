@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Login | StaffHub</title>
+<title>3D Interactive Login | StaffHub</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   * {
     box-sizing: border-box;
@@ -20,35 +21,33 @@
     height: 100%;
     overflow: hidden;
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-    background: linear-gradient(135deg, #2b5ce6 0%, #244ed1 55%, #1a3bb5 100%);
+    background: radial-gradient(circle at 50% 42%, #3b6ef5 0%, #244ed1 58%, #163196 100%);
   }
 
-  /* Full-screen interactive animation canvas */
-  #sceneCanvas {
+  #webgl-container {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
-    display: block;
     z-index: 1;
     cursor: pointer;
   }
 
-  /* Pop-out Login Card positioned just like the video */
+  /* Pop-out Login Card synced with 3D Briefcase Beam */
   .login-overlay {
     position: fixed;
-    top: 50%;
-    left: 56%;
-    transform: translate(-50%, -50%) scale(0.15);
-    transform-origin: -25% 85%;
+    top: 48%;
+    left: 58%;
+    transform: translate(-50%, -50%) scale(0.08);
+    transform-origin: -35% 95%;
     width: 92%;
     max-width: 390px;
     z-index: 5;
     opacity: 0;
     pointer-events: none;
     transition:
-      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.4s ease;
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.42s ease;
   }
 
   body.form-open .login-overlay {
@@ -58,16 +57,16 @@
   }
 
   .login-card {
-    background: rgba(18, 28, 64, 0.72);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 20px;
+    background: rgba(15, 23, 54, 0.76);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 22px;
     padding: 2rem 1.85rem;
     color: #ffffff;
     box-shadow:
-      0 25px 60px rgba(8, 15, 45, 0.55),
-      0 0 35px rgba(147, 197, 253, 0.25);
+      0 28px 65px rgba(8, 15, 45, 0.6),
+      0 0 40px rgba(147, 197, 253, 0.3);
   }
 
   .login-card h1 {
@@ -81,7 +80,7 @@
   .login-card .sub {
     text-align: center;
     font-size: 0.82rem;
-    color: rgba(226, 232, 240, 0.8);
+    color: rgba(226, 232, 240, 0.85);
     margin-bottom: 1.35rem;
   }
 
@@ -93,7 +92,7 @@
   }
 
   .form-control {
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.95);
     border: 2px solid transparent;
     color: #0f172a;
     border-radius: 10px;
@@ -138,12 +137,12 @@
     font-weight: 700;
     font-size: 0.95rem;
     padding: 0.68rem 1rem;
-    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.4);
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.45);
     transition: transform 0.15s ease, filter 0.15s ease;
   }
 
   .btn-login:hover {
-    filter: brightness(1.07);
+    filter: brightness(1.08);
     transform: translateY(-1px);
   }
 
@@ -152,13 +151,13 @@
     gap: 0.55rem;
     margin-top: 1.1rem;
     padding-top: 0.95rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
   }
 
   .demo-btn {
     flex: 1;
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     color: #fff;
     border-radius: 9px;
     padding: 0.42rem 0.6rem;
@@ -169,7 +168,7 @@
   }
 
   .demo-btn:hover {
-    background: rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.26);
     transform: translateY(-1px);
   }
 
@@ -181,11 +180,11 @@
     z-index: 4;
     background: rgba(15, 23, 42, 0.45);
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    color: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.9);
     font-size: 0.78rem;
     font-weight: 600;
-    padding: 0.35rem 0.95rem;
+    padding: 0.38rem 1rem;
     border-radius: 999px;
     pointer-events: none;
   }
@@ -193,8 +192,8 @@
   @media (max-width: 768px) {
     .login-overlay {
       left: 50%;
-      top: 40%;
-      transform-origin: 50% 110%;
+      top: 38%;
+      transform-origin: 50% 115%;
     }
     body.form-open .login-overlay {
       transform: translate(-50%, -50%) scale(1);
@@ -204,7 +203,7 @@
 </head>
 <body>
 
-  <canvas id="sceneCanvas"></canvas>
+  <div id="webgl-container" title="Click to close or reopen"></div>
 
   <div class="login-overlay" id="loginOverlay">
     <div class="login-card">
@@ -243,55 +242,327 @@
     </div>
   </div>
 
-  <div class="hint-pill" id="hintPill">
-    Click on the character or briefcase to toggle login card
+  <div class="hint-pill">
+    Click the 3D scene to close or replay the animation
   </div>
 
   <script>
     // =====================================================
-    // 1. EXACT VIDEO-STYLE 3D BRIEFCASE CHARACTER ANIMATION
+    // 1. REAL 3D WEBGL SCENE (THREE.JS)
     // =====================================================
-    const canvas = document.getElementById("sceneCanvas");
-    const ctx = canvas.getContext("2d");
+    const container = document.getElementById("webgl-container");
+    const scene = new THREE.Scene();
 
-    let w = window.innerWidth;
-    let h = window.innerHeight;
-    let scale = 1;
+    const camera = new THREE.PerspectiveCamera(
+      38,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+    camera.position.set(0.3, 1.55, 6.2);
+    camera.lookAt(0.2, 1.05, 0);
 
-    function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth;
-      h = window.innerHeight;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    container.appendChild(renderer.domElement);
 
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      scale = Math.min(w, h) * 0.0022;
+    // 3-Point Studio Lighting for Real 3D Depth
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x1e3a8a, 0.85);
+    hemiLight.position.set(0, 6, 0);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+    keyLight.position.set(3.5, 6.5, 5.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 1024;
+    keyLight.shadow.mapSize.height = 1024;
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 20;
+    keyLight.shadow.bias = -0.001;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.65);
+    rimLight.position.set(-4, 4, -3);
+    scene.add(rimLight);
+
+    // Invisible Shadow-Receiving Floor (so character casts real 3D shadow onto the blue stage)
+    const floorGeo = new THREE.PlaneGeometry(25, 25);
+    const floorMat = new THREE.ShadowMaterial({ opacity: 0.28 });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = 0;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // =====================================================
+    // 2. BUILD STYLIZED 3D CHARACTER (MATCHING VIDEO)
+    // =====================================================
+    const character = new THREE.Group();
+    scene.add(character);
+
+    // PBR Materials
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf6c39c, roughness: 0.55, metalness: 0.05 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.45, metalness: 0.08 });
+    const jacketMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5, metalness: 0.12 });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+    const soleMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.6 });
+
+    function makeLimb(radiusTop, radiusBottom, length, mat) {
+      const geo = new THREE.CylinderGeometry(radiusTop, radiusBottom, length, 20);
+      geo.translate(0, -length / 2, 0);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+
+      // Rounded joint caps
+      const topCap = new THREE.Mesh(new THREE.SphereGeometry(radiusTop, 16, 16), mat);
+      topCap.castShadow = true;
+      mesh.add(topCap);
+
+      const botCap = new THREE.Mesh(new THREE.SphereGeometry(radiusBottom, 16, 16), mat);
+      botCap.position.y = -length;
+      botCap.castShadow = true;
+      mesh.add(botCap);
+
+      return mesh;
     }
 
-    window.addEventListener("resize", resize);
-    resize();
+    // Hip Pivot
+    const hipGroup = new THREE.Group();
+    hipGroup.position.y = 0.92;
+    character.add(hipGroup);
 
-    let animStart = performance.now();
+    // Pelvis
+    const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.17, 0.16, 20), pantsMat);
+    pelvis.castShadow = true;
+    hipGroup.add(pelvis);
+
+    // Left & Right Legs
+    function createLeg(xOffset) {
+      const thigh = makeLimb(0.085, 0.072, 0.42, pantsMat);
+      thigh.position.set(xOffset, -0.05, 0);
+
+      const calf = makeLimb(0.07, 0.058, 0.40, pantsMat);
+      calf.position.y = -0.42;
+      thigh.add(calf);
+
+      // 3D Sneaker
+      const shoeGroup = new THREE.Group();
+      shoeGroup.position.set(0, -0.41, 0.04);
+
+      const upper = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.07, 0.22), shoeMat);
+      upper.position.y = -0.01;
+      upper.castShadow = true;
+      shoeGroup.add(upper);
+
+      const toe = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), shoeMat);
+      toe.scale.set(1, 0.6, 1.1);
+      toe.position.set(0, -0.015, 0.09);
+      toe.castShadow = true;
+      shoeGroup.add(toe);
+
+      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.126, 0.025, 0.23), soleMat);
+      sole.position.y = -0.045;
+      sole.castShadow = true;
+      shoeGroup.add(sole);
+
+      calf.add(shoeGroup);
+      return { thigh, calf };
+    }
+
+    const leftLeg = createLeg(-0.10);
+    const rightLeg = createLeg(0.10);
+    hipGroup.add(leftLeg.thigh, rightLeg.thigh);
+
+    // Spine / Upper Body Pivot (for bending down)
+    const spineGroup = new THREE.Group();
+    spineGroup.position.y = 0.06;
+    hipGroup.add(spineGroup);
+
+    // 3D Torso / Jacket
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.54, 24), jacketMat);
+    torso.scale.set(1, 1, 0.72);
+    torso.position.y = 0.27;
+    torso.castShadow = true;
+    torso.receiveShadow = true;
+    spineGroup.add(torso);
+
+    // Inner dark shirt V-neck
+    const shirt = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.18, 16), shirtMat);
+    shirt.rotation.x = Math.PI;
+    shirt.position.set(0, 0.46, 0.125);
+    spineGroup.add(shirt);
+
+    // Neck & 3D Head
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 0.56, 0);
+    spineGroup.add(headGroup);
+
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.12, 16), skinMat);
+    neck.position.y = 0.04;
+    neck.castShadow = true;
+    headGroup.add(neck);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.175, 28, 28), skinMat);
+    head.scale.set(0.92, 1.05, 0.96);
+    head.position.y = 0.22;
+    head.castShadow = true;
+    headGroup.add(head);
+
+    // 3D Sculpted Blonde Hair
+    const hairMain = new THREE.Mesh(new THREE.SphereGeometry(0.185, 24, 24), hairMat);
+    hairMain.scale.set(0.95, 1.02, 1.0);
+    hairMain.position.set(0, 0.25, -0.02);
+    hairMain.castShadow = true;
+    headGroup.add(hairMain);
+
+    const hairFringe = new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 18), hairMat);
+    hairFringe.scale.set(1.35, 0.65, 0.9);
+    hairFringe.position.set(0.02, 0.34, 0.11);
+    hairFringe.rotation.x = 0.35;
+    hairFringe.castShadow = true;
+    headGroup.add(hairFringe);
+
+    // Eyes
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2 });
+    const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 12), eyeMat);
+    leftEye.position.set(-0.055, 0.22, 0.155);
+    const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 12), eyeMat);
+    rightEye.position.set(0.055, 0.22, 0.155);
+    headGroup.add(leftEye, rightEye);
+
+    // Arms
+    function createArm(xOffset) {
+      const shoulder = new THREE.Group();
+      shoulder.position.set(xOffset, 0.48, 0);
+
+      const upperArm = makeLimb(0.068, 0.058, 0.27, jacketMat);
+      shoulder.add(upperArm);
+
+      const forearm = makeLimb(0.056, 0.046, 0.25, jacketMat);
+      forearm.position.y = -0.27;
+      upperArm.add(forearm);
+
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.052, 16, 16), skinMat);
+      hand.scale.set(0.85, 1.15, 0.95);
+      hand.position.y = -0.27;
+      hand.castShadow = true;
+      forearm.add(hand);
+
+      return { shoulder, upperArm, forearm, hand };
+    }
+
+    const leftArm = createArm(-0.25);
+    const rightArm = createArm(0.25);
+    spineGroup.add(leftArm.shoulder, rightArm.shoulder);
+
+    // =====================================================
+    // 3. BUILD 3D LEATHER BRIEFCASE + VOLUMETRIC LIGHT BEAM
+    // =====================================================
+    const briefcase = new THREE.Group();
+    scene.add(briefcase);
+
+    const leatherMat = new THREE.MeshStandardMaterial({ color: 0x854d0e, roughness: 0.42, metalness: 0.1 });
+    const leatherDarkMat = new THREE.MeshStandardMaterial({ color: 0x5c330a, roughness: 0.5 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.25, metalness: 0.8 });
+
+    // Lower Case Body
+    const caseBase = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.26, 0.15), leatherMat);
+    caseBase.position.y = 0.13;
+    caseBase.castShadow = true;
+    caseBase.receiveShadow = true;
+    briefcase.add(caseBase);
+
+    // Inner Glowing Core inside Briefcase
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 });
+    const innerGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.40, 0.11), coreMat);
+    innerGlow.rotation.x = -Math.PI / 2;
+    innerGlow.position.y = 0.262;
+    briefcase.add(innerGlow);
+
+    // Hinged Top Lid
+    const lidPivot = new THREE.Group();
+    lidPivot.position.set(0, 0.26, -0.075);
+    briefcase.add(lidPivot);
+
+    const lidMesh = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, 0.15), leatherDarkMat);
+    lidMesh.position.set(0, 0.03, 0.075);
+    lidMesh.castShadow = true;
+    lidPivot.add(lidMesh);
+
+    // Gold Clasps
+    const clasp1 = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.04, 0.015), goldMat);
+    clasp1.position.set(-0.12, 0.005, 0.152);
+    const clasp2 = clasp1.clone();
+    clasp2.position.x = 0.12;
+    lidPivot.add(clasp1, clasp2);
+
+    // 3D Handle
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.014, 12, 24, Math.PI), leatherDarkMat);
+    handle.position.set(0, 0.06, 0.075);
+    handle.castShadow = true;
+    lidPivot.add(handle);
+
+    // 3D Volumetric Light Cone projecting toward the Login Form
+    const beamHeight = 2.6;
+    const beamGeo = new THREE.ConeGeometry(1.15, beamHeight, 32, 1, true);
+    beamGeo.translate(0, -beamHeight / 2, 0);
+    beamGeo.rotateX(Math.PI); // point upward
+
+    // Custom vertex alpha fade so beam fades smoothly at top
+    const posAttr = beamGeo.attributes.position;
+    const colors = [];
+    for (let i = 0; i < posAttr.count; i++) {
+      const y = posAttr.getY(i);
+      const ratio = Math.max(0, Math.min(1, y / beamHeight));
+      const intensity = Math.pow(1 - ratio, 1.6);
+      colors.push(0.85 + 0.15 * intensity, 0.93 + 0.07 * intensity, 1.0);
+    }
+    beamGeo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+
+    const beamMat = new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+
+    const lightBeam = new THREE.Mesh(beamGeo, beamMat);
+    lightBeam.position.set(0.05, 0.25, 0.02);
+    lightBeam.rotation.z = -0.52; // tilted right toward the login card
+    lightBeam.rotation.x = 0.15;
+    briefcase.add(lightBeam);
+
+    // =====================================================
+    // 4. ANIMATION TIMELINE (EXACT VIDEO CHOREOGRAPHY)
+    // =====================================================
+    let startTime = performance.now();
     let isClosing = false;
-    let closeStart = 0;
-    let formOpen = false;
+    let closeTime = 0;
+    let formOpened = false;
 
-    function setFormOpen(open) {
-      if (formOpen === open) return;
-      formOpen = open;
+    function toggleFormCard(open) {
+      if (formOpened === open) return;
+      formOpened = open;
       document.body.classList.toggle("form-open", open);
     }
 
-    // Click background/character to replay or close like in video
-    canvas.addEventListener("click", () => {
-      if (!isClosing && formOpen) {
+    container.addEventListener("click", () => {
+      if (!isClosing && formOpened) {
         isClosing = true;
-        closeStart = performance.now();
-        setFormOpen(false);
+        closeTime = performance.now();
+        toggleFormCard(false);
       } else {
         isClosing = false;
-        animStart = performance.now();
+        startTime = performance.now();
       }
     });
 
@@ -303,295 +574,135 @@
       return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     }
 
-    function roundRectPath(x, y, rw, rh, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + rw - r, y);
-      ctx.quadraticCurveTo(x + rw, y, x + rw, y + r);
-      ctx.lineTo(x + rw, y + rh - r);
-      ctx.quadraticCurveTo(x + rw, y + rh, x + rw - r, y + rh);
-      ctx.lineTo(x + r, y + rh);
-      ctx.quadraticCurveTo(x, y + rh, x, y + rh - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
-    }
+    function updateScene(now) {
+      const isMobile = window.innerWidth <= 768;
+      const startX = -3.4;
+      const stopX = isMobile ? -0.45 : -1.05;
+      const bagGroundX = stopX + 0.52;
 
-    function drawBriefcase(bx, by, beamProgress, s) {
-      ctx.save();
-      ctx.translate(bx, by);
-      ctx.scale(s, s);
-
-      // Soft ground shadow
-      ctx.fillStyle = "rgba(10, 20, 60, 0.32)";
-      ctx.beginPath();
-      ctx.ellipse(0, 22, 25, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Volumetric light beam projecting up-right into the Login Card (just like frame 00:04.000)
-      if (beamProgress > 0.02) {
-        const targetX = (w * 0.24) / s;
-        const targetY = (-h * 0.34) / s;
-
-        const beamGrad = ctx.createLinearGradient(0, -6, targetX, targetY);
-        beamGrad.addColorStop(0, `rgba(255, 255, 255, ${0.85 * beamProgress})`);
-        beamGrad.addColorStop(0.45, `rgba(191, 219, 254, ${0.38 * beamProgress})`);
-        beamGrad.addColorStop(1, "rgba(147, 197, 253, 0)");
-
-        ctx.fillStyle = beamGrad;
-        ctx.beginPath();
-        ctx.moveTo(-14, -6);
-        ctx.lineTo(14, -6);
-        ctx.lineTo(targetX + 120 * beamProgress, targetY + 85 * beamProgress);
-        ctx.lineTo(targetX - 110 * beamProgress, targetY - 95 * beamProgress);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      // Briefcase body (3D brown leather)
-      const bodyGrad = ctx.createLinearGradient(-20, -12, 20, 20);
-      bodyGrad.addColorStop(0, "#b45309");
-      bodyGrad.addColorStop(0.55, "#92400e");
-      bodyGrad.addColorStop(1, "#78350f");
-
-      ctx.fillStyle = bodyGrad;
-      roundRectPath(-20, -11, 40, 31, 5);
-      ctx.fill();
-
-      // Right 3D side panel
-      ctx.fillStyle = "#451a03";
-      roundRectPath(15, -11, 5, 31, 2.5);
-      ctx.fill();
-
-      // Top lid (opens slightly when beam is active)
-      ctx.save();
-      ctx.translate(0, -10);
-      ctx.scale(1, 1 - beamProgress * 0.55);
-      ctx.fillStyle = "#d97706";
-      roundRectPath(-20, -2, 40, 13, 4);
-      ctx.fill();
-
-      // Gold locks
-      ctx.fillStyle = "#fde047";
-      ctx.fillRect(-12, 7, 4.5, 4.5);
-      ctx.fillRect(7.5, 7, 4.5, 4.5);
-      ctx.restore();
-
-      // Handle
-      ctx.strokeStyle = "#451a03";
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      ctx.arc(0, -12, 6.5, Math.PI, 0);
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    function drawCharacter(cx, cy, state, s) {
-      const { walkPhase, crouch, armRaise, idleFloat } = state;
-      ctx.save();
-      ctx.translate(cx, cy + idleFloat);
-      ctx.scale(s, s);
-
-      // Ground shadow
-      ctx.fillStyle = "rgba(10, 20, 60, 0.34)";
-      ctx.beginPath();
-      ctx.ellipse(0, 88, 28, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      const swing = Math.sin(walkPhase) * 20;
-      const kneeBend = crouch * 14;
-
-      // Back Leg (Dark jeans)
-      ctx.save();
-      ctx.translate(-5, 34 + kneeBend * 0.5);
-      ctx.rotate((-swing * Math.PI) / 180);
-      ctx.fillStyle = "#1e293b";
-      roundRectPath(-6.5, 0, 13, 46 - kneeBend * 0.4, 6.5);
-      ctx.fill();
-      // White sneaker
-      ctx.fillStyle = "#f8fafc";
-      roundRectPath(-6.5, 42 - kneeBend * 0.4, 20, 9, 4.5);
-      ctx.fill();
-      ctx.restore();
-
-      // Front Leg (Dark jeans)
-      ctx.save();
-      ctx.translate(5, 34 + kneeBend * 0.5);
-      ctx.rotate((swing * Math.PI) / 180);
-      ctx.fillStyle = "#334155";
-      roundRectPath(-6.5, 0, 13, 46 - kneeBend * 0.4, 6.5);
-      ctx.fill();
-      // White sneaker
-      ctx.fillStyle = "#ffffff";
-      roundRectPath(-6.5, 42 - kneeBend * 0.4, 21, 9, 4.5);
-      ctx.fill();
-      ctx.restore();
-
-      // Torso & Head group (leans forward when placing/picking briefcase)
-      ctx.save();
-      ctx.translate(0, 35 + kneeBend);
-      ctx.rotate((crouch * 46 * Math.PI) / 180);
-
-      // Sweater / Jacket (Light grey/slate 3D shading like video)
-      const jacketGrad = ctx.createLinearGradient(-16, -54, 16, 0);
-      jacketGrad.addColorStop(0, "#cbd5e1");
-      jacketGrad.addColorStop(0.6, "#94a3b8");
-      jacketGrad.addColorStop(1, "#64748b");
-      ctx.fillStyle = jacketGrad;
-      roundRectPath(-16, -54, 32, 55, 11);
-      ctx.fill();
-
-      // Inner shirt collar
-      ctx.fillStyle = "#1e293b";
-      ctx.beginPath();
-      ctx.moveTo(-5, -53);
-      ctx.lineTo(5, -53);
-      ctx.lineTo(0, -42);
-      ctx.closePath();
-      ctx.fill();
-
-      // Head
-      ctx.save();
-      ctx.translate(2, -71);
-      const skinGrad = ctx.createRadialGradient(-4, -4, 2, 0, 0, 16);
-      skinGrad.addColorStop(0, "#fed7aa");
-      skinGrad.addColorStop(1, "#fdba74");
-      ctx.fillStyle = skinGrad;
-      ctx.beginPath();
-      ctx.arc(0, 0, 15, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Blonde 3D stylized hair (matching video character)
-      ctx.fillStyle = "#facc15";
-      ctx.beginPath();
-      ctx.arc(-2, -4, 15.5, Math.PI * 0.88, Math.PI * 2.1);
-      ctx.quadraticCurveTo(9, -7, -14, -4);
-      ctx.fill();
-
-      // Eye
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath();
-      ctx.arc(7.5, -1, 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Right Arm (reaches down for briefcase, then extends out to present form!)
-      ctx.save();
-      ctx.translate(6, -45);
-      const armAngle = crouch > 0.1
-        ? 25 * crouch
-        : -82 * armRaise - Math.sin(walkPhase) * 16 * (1 - armRaise);
-      ctx.rotate((armAngle * Math.PI) / 180);
-
-      ctx.fillStyle = "#94a3b8";
-      roundRectPath(-5.5, 0, 11, 40, 5.5);
-      ctx.fill();
-
-      // Hand
-      ctx.fillStyle = "#fdba74";
-      ctx.beginPath();
-      ctx.arc(0, 42, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      ctx.restore(); // End torso
-      ctx.restore(); // End character
-    }
-
-    function animate(now) {
-      ctx.clearRect(0, 0, w, h);
-
-      const isMobile = w <= 768;
-      const groundY = isMobile ? h * 0.84 : h * 0.66;
-      const startX = -60;
-      const standX = isMobile ? w * 0.34 : w * 0.25;
-      const bagX = standX + 48 * scale;
-      const bagGroundY = groundY - 14 * scale;
-
-      let charX = standX;
+      let charX = stopX;
+      let charRotY = 0.35; // facing slightly toward camera & right
       let walkPhase = 0;
       let crouch = 0;
-      let armRaise = 0;
-      let beamProgress = 0;
-      let carryingBag = false;
+      let present = 0;
+      let carrying = false;
 
       if (!isClosing) {
-        const tSec = (now - animStart) / 1000;
+        const t = (now - startTime) / 1000;
 
-        if (tSec < 1.3) {
-          // Step 1: Walk in from left carrying briefcase
-          const p = easeOutCubic(tSec / 1.3);
-          charX = startX + (standX - startX) * p;
-          walkPhase = tSec * 12;
-          carryingBag = true;
-        } else if (tSec < 2.1) {
-          // Step 2: Crouch down & place briefcase
-          const p = (tSec - 1.3) / 0.8;
+        if (t < 1.5) {
+          // 1. Walk in from left carrying briefcase
+          const p = easeOutCubic(t / 1.5);
+          charX = startX + (stopX - startX) * p;
+          charRotY = Math.PI / 2 - 0.35 * p;
+          walkPhase = t * 11;
+          carrying = true;
+        } else if (t < 2.35) {
+          // 2. Crouch down and place briefcase on floor
+          const p = (t - 1.5) / 0.85;
           crouch = Math.sin(p * Math.PI);
-          carryingBag = p < 0.5;
-        } else if (tSec < 2.8) {
-          // Step 3: Stand up, extend arm & project light beam + pop out form
-          const p = easeOutCubic((tSec - 2.1) / 0.7);
-          armRaise = p;
-          beamProgress = p;
-          if (p > 0.35) setFormOpen(true);
+          carrying = p < 0.5;
+        } else if (t < 3.1) {
+          // 3. Stand up, gesture right arm & open briefcase beam
+          const p = easeOutCubic((t - 2.35) / 0.75);
+          present = p;
+          if (p > 0.35) toggleFormCard(true);
         } else {
-          // Step 4: Hold pose with glowing beam
-          armRaise = 1;
-          beamProgress = 1;
-          setFormOpen(true);
+          // 4. Idle breathing pose with open portal
+          present = 1;
+          toggleFormCard(true);
         }
       } else {
-        // Reverse animation when clicked (just like second half of video)
-        const tSec = (now - closeStart) / 1000;
-        if (tSec < 0.55) {
-          const p = 1 - easeInOutQuad(tSec / 0.55);
-          armRaise = p;
-          beamProgress = p;
-        } else if (tSec < 1.2) {
-          const p = (tSec - 0.55) / 0.65;
+        // Reverse sequence when user clicks
+        const t = (now - closeTime) / 1000;
+        if (t < 0.6) {
+          present = 1 - easeInOutQuad(t / 0.6);
+        } else if (t < 1.35) {
+          const p = (t - 0.6) / 0.75;
           crouch = Math.sin(p * Math.PI);
-          carryingBag = p > 0.5;
-        } else if (tSec < 2.4) {
-          const p = easeInOutQuad((tSec - 1.2) / 1.2);
-          charX = standX - (standX - startX) * p;
-          walkPhase = tSec * 12;
-          carryingBag = true;
+          carrying = p > 0.5;
+        } else if (t < 2.6) {
+          const p = easeInOutQuad((t - 1.35) / 1.25);
+          charX = stopX - (stopX - startX) * p;
+          charRotY = -Math.PI / 2;
+          walkPhase = t * 11;
+          carrying = true;
         } else {
           charX = startX;
-          carryingBag = true;
+          carrying = true;
         }
       }
 
-      const idleFloat = walkPhase === 0
-        ? Math.sin(now * 0.0032) * 2
-        : Math.abs(Math.sin(walkPhase)) * -3.5;
+      // Apply Character Transforms & Articulation
+      const walkBounce = walkPhase > 0 ? Math.abs(Math.sin(walkPhase)) * 0.045 : Math.sin(now * 0.0025) * 0.012;
+      character.position.set(charX, walkBounce - crouch * 0.24, 0);
+      character.rotation.y = charRotY;
 
-      // Render Briefcase
-      if (carryingBag) {
-        const bx = charX + 14 * scale + Math.sin(walkPhase) * 9 * scale;
-        const by = groundY - 42 * scale + crouch * 26 * scale + idleFloat;
-        drawBriefcase(bx, by, 0, scale * 0.9);
+      // Legs
+      const legSwing = Math.sin(walkPhase) * 0.55;
+      leftLeg.thigh.rotation.x = legSwing - crouch * 0.65;
+      leftLeg.calf.rotation.x = Math.max(0, -legSwing * 0.6) + crouch * 1.15;
+
+      rightLeg.thigh.rotation.x = -legSwing - crouch * 0.65;
+      rightLeg.calf.rotation.x = Math.max(0, legSwing * 0.6) + crouch * 1.15;
+
+      // Torso bend
+      spineGroup.rotation.x = crouch * 0.68;
+      headGroup.rotation.x = -crouch * 0.35;
+      headGroup.rotation.y = present * 0.25;
+
+      // Left arm (swings during walk, rests naturally when standing)
+      leftArm.shoulder.rotation.x = -legSwing * 0.65;
+      leftArm.shoulder.rotation.z = -0.12;
+      leftArm.forearm.rotation.x = -0.25;
+
+      // Right arm (carries bag -> places bag -> extends outward toward Login Card!)
+      if (carrying) {
+        rightArm.shoulder.rotation.x = legSwing * 0.35 - crouch * 0.55;
+        rightArm.shoulder.rotation.z = 0.14;
+        rightArm.forearm.rotation.x = -0.2;
       } else {
-        drawBriefcase(bagX, bagGroundY, beamProgress, scale);
+        rightArm.shoulder.rotation.x = -present * 0.72 - crouch * 0.55;
+        rightArm.shoulder.rotation.z = 0.14 + present * 0.68;
+        rightArm.forearm.rotation.x = -0.22 - present * 0.25;
       }
 
-      // Render Character
-      drawCharacter(
-        charX,
-        groundY - 88 * scale,
-        { walkPhase, crouch, armRaise, idleFloat },
-        scale
-      );
-
-      requestAnimationFrame(animate);
+      // Briefcase position & lid opening
+      if (carrying) {
+        briefcase.position.set(
+          charX + (charRotY > 0 ? 0.22 : -0.22),
+          0.32 + walkBounce - crouch * 0.22,
+          0.22
+        );
+        briefcase.rotation.set(0, charRotY + Math.PI / 2, 0);
+        lidPivot.rotation.x = 0;
+        beamMat.opacity = 0;
+        coreMat.opacity = 0;
+      } else {
+        briefcase.position.set(bagGroundX, 0, 0.18);
+        briefcase.rotation.set(0, -0.35, 0);
+        lidPivot.rotation.x = -present * 0.85;
+        beamMat.opacity = present * 0.42;
+        coreMat.opacity = present * 0.95;
+        lightBeam.scale.set(0.3 + 0.7 * present, present, 0.3 + 0.7 * present);
+      }
     }
 
-    requestAnimationFrame(animate);
+    function renderLoop(now) {
+      updateScene(now);
+      renderer.render(scene, camera);
+      requestAnimationFrame(renderLoop);
+    }
+    requestAnimationFrame(renderLoop);
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
 
     // =====================================================
-    // 2. STAFFHUB LOGIN LOGIC (ADMIN & EMPLOYEE)
+    // 5. STAFFHUB LOGIN HANDLER (ADMIN & EMPLOYEE)
     // =====================================================
     const toggleBtn = document.getElementById("togglePass");
     const passInput = document.getElementById("password");
@@ -603,7 +714,6 @@
       });
     }
 
-    // Demo quick-fill buttons
     document.querySelectorAll(".demo-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.getElementById("username").value = btn.dataset.user;
@@ -611,7 +721,6 @@
       });
     });
 
-    // Form submit
     document.getElementById("loginForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const username = document.getElementById("username").value.trim();
@@ -632,19 +741,7 @@
         return;
       }
 
-      if (username === "admin" && password === "1234") {
-        localStorage.setItem("staffhub_role", "admin");
-        alertBox("success", "Admin Login", "Welcome Admin! Redirecting...").then(() => {
-          window.location.href = "index.html";
-        });
-      } else if (username === "employee" && password === "456") {
-        localStorage.setItem("staffhub_role", "employee");
-        alertBox("success", "Employee Login", "Welcome Employee! Redirecting...").then(() => {
-          window.location.href = "employees.html";
-        });
-      } else {
-        alertBox("error", "Login Failed", "Wrong username or password!");
-      }
+  
     });
   </script>
 </body>
