@@ -701,7 +701,18 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-
+    // =====================================================
+    // 5. STAFFHUB LOGIN HANDLER (ADMIN & EMPLOYEE)
+    // =====================================================
+    const toggleBtn = document.getElementById("togglePass");
+    const passInput = document.getElementById("password");
+    if (toggleBtn && passInput) {
+      toggleBtn.addEventListener("click", () => {
+        const isPass = passInput.type === "password";
+        passInput.type = isPass ? "text" : "password";
+        toggleBtn.innerHTML = isPass ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+      });
+    }
 
     document.querySelectorAll(".demo-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
