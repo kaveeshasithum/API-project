@@ -736,10 +736,7 @@
           confirmButtonColor: "#2563eb"
         });
 
-      if (!username || !password) {
-        alertBox("warning", "Missing Details", "Please enter both username and password.");
-        return;
-      }
+   
 
       if (username === "admin" && password === "1234") {
         localStorage.setItem("staffhub_role", "admin");
