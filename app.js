@@ -829,7 +829,24 @@ function setFieldError(inputId, message) {
   }
 }
 
+function isFormValid() {
+  let valid = true;
 
+  const name = getEl("fn").value.trim();
+  const email = getEl("em").value.trim();
+  const phone = getEl("ph").value.trim();
+  const date = getEl("dj").value;
+  const salary = Number(getEl("sa").value);
+  const dept = getEl("dp").value;
+  const desig = getEl("ds").value;
+
+  setFieldError("fn", "");
+  setFieldError("em", "");
+  setFieldError("ph", "");
+  setFieldError("dj", "");
+  setFieldError("sa", "");
+  setFieldError("dp", "");
+  setFieldError("ds", "");
 
   if (!name) {
     setFieldError("fn", "Full name is required.");
