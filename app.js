@@ -881,7 +881,16 @@ function isFormValid() {
 }
 
 // Add (POST) / Edit (PUT)
+async function saveEmployee(editId) {
+  if (!isAdmin()) return;
+  if (!isFormValid()) return;
 
+  const btnSave = getEl("btnSave");
+  if (btnSave) btnSave.disabled = true;
+
+  const genderEl = document.querySelector('input[name="g"]:checked');
+  const selectedGender = genderEl ? genderEl.value : "Male";
+  const dateIso = new Date(getEl("dj").value + "T00:00:00").toISOString();
 
   const employeeData = {
     employeeId: editId ? Number(editId) : 0,
