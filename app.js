@@ -968,6 +968,18 @@ async function initDepartmentsPage() {
         </tr>
       `;
     }
+    getEl("deptBody").innerHTML = deptHtml;
+
+    fillDropdown(getEl("desigFilter"), departments, "departmentId", "departmentName", "All departments");
+    showDesignationsTable("");
+
+    getEl("desigFilter").addEventListener("change", function () {
+      showDesignationsTable(getEl("desigFilter").value);
+    });
+  } catch (err) {
+    showAlert("danger", "Error loading departments: " + err.message);
+  }
+}
 
 function showDesignationsTable(selectedDeptId) {
   const tbody = getEl("desigBody");
