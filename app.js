@@ -848,6 +848,38 @@ function isFormValid() {
   setFieldError("dp", "");
   setFieldError("ds", "");
 
+  if (!name) {
+    setFieldError("fn", "Full name is required.");
+    valid = false;
+  }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setFieldError("em", "Please enter a valid email address.");
+    valid = false;
+  }
+  if (phone && !/^\d{10}$/.test(phone)) {
+    setFieldError("ph", "Phone number must be exactly 10 digits.");
+    valid = false;
+  }
+  if (!date) {
+    setFieldError("dj", "Date of joining is required.");
+    valid = false;
+  }
+  if (!salary || salary <= 0) {
+    setFieldError("sa", "Salary must be greater than 0.");
+    valid = false;
+  }
+  if (!dept) {
+    setFieldError("dp", "Please select a department.");
+    valid = false;
+  }
+  if (!desig) {
+    setFieldError("ds", "Please select a designation.");
+    valid = false;
+  }
+
+  return valid;
+}
+
 // Add (POST) / Edit (PUT)
 async function saveEmployee(editId) {
   if (!isAdmin()) return;
