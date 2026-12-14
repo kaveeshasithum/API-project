@@ -28,7 +28,17 @@
       <div class="me"><div class="avatar av-4">AD</div><div><b>Admin User</b><span>HR Administrator</span></div></div>
     </div>
   </header>
-
+  <main class="content">
+    <div class="page-head"><div><h1>Departments &amp; Designations</h1><div class="crumbs"><a href="index.html">Home</a> / Departments</div></div><div class="d-flex gap-2"></div></div>
+    <div class="row g-3">
+      <div class="col-xl-5"><div class="card-ui h-100"><div class="card-head"><h2><i class="bi bi-diagram-3 text-primary me-2"></i>Departments</h2><span class="text-muted small" id="deptCount">-</span></div>
+        <div class="table-responsive"><table class="table table-ui"><thead><tr><th>Department ID</th><th>Department name</th><th>Staff</th></tr></thead>
+        <tbody id="deptBody"><tr><td colspan="3" class="text-center text-muted py-4">Loading...</td></tr></tbody></table></div></div></div>
+      <div class="col-xl-7" id="designations"><div class="card-ui h-100"><div class="card-head"><h2><i class="bi bi-award text-primary me-2"></i>Designations</h2>
+        <select id="desigFilter" class="form-select form-select-sm w-auto" aria-label="Filter by department"><option>All departments</option></select></div>
+        <div class="table-responsive"><table class="table table-ui"><thead><tr><th>Designation ID</th><th>Designation name</th><th>Department</th></tr></thead>
+        <tbody id="desigBody"><tr><td colspan="3" class="text-center text-muted py-4">Loading...</td></tr></tbody></table></div></div></div>
+    </div>
   </main>
 </div>
 <script src="app.js"></script>
